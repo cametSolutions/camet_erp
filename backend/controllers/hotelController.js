@@ -10362,29 +10362,48 @@ export const getFlashReportForDate = async (req, res) => {
     const getRoomUniqueKey = (room) =>
       room?.roomId?.toString?.() || room?.roomName || null;
 
-    const org = await Organization.findById(cmp_id).lean();
+    const companyId = new mongoose.Types.ObjectId(cmp_id);
+    const [org, allRooms, blockedCounts] = await Promise.all([
+      Organization.findById(cmp_id).lean(),
+      roomModal
+        .find(
+          { cmp_id: companyId },
+          { roomName: 1, status: 1 },
+        )
+        .lean(),
+      findBlockedRooms(cmp_id, reportDate, reportMonth, reportYear),
+    ]);
     const companyName = org?.orgName || org?.name || "Hotel";
-
-    const allRooms = await roomModal
-      .find(
-        { cmp_id: new mongoose.Types.ObjectId(cmp_id) },
-        { roomName: 1, status: 1 },
-      )
-      .lean();
 
     const physicalRooms = allRooms.length;
     const totalRooms = allRooms.length;
 
-    const blockedCounts = await findBlockedRooms(
-      cmp_id,
-      reportDate,
-      reportMonth,
-      reportYear,
-    );
-
     const buildOccupancyPipeline = (fromDate, toDate, isDay = false) => {
       const pipeline = [
-        { $match: { cmp_id: new mongoose.Types.ObjectId(cmp_id) } },
+        // Dates are persisted as YYYY-MM-DD strings. This pre-filter is
+        // index-friendly and excludes future arrivals before date conversion.
+        {
+          $match: {
+            cmp_id: companyId,
+            ...(toDate ? { arrivalDate: { $lte: toDate } } : {}),
+          },
+        },
+        // A check-in document can be large (proofs, swap history, etc.). Keep
+        // only report fields before the checkout lookup.
+        {
+          $project: {
+            status: 1,
+            arrivalDate: 1,
+            checkOutDate: 1,
+            checkOutTime: 1,
+            selectedRooms: 1,
+            guestCountry: 1,
+            country: 1,
+            guestDetails: 1,
+            additionalPaxDetails: 1,
+            foodPlan: 1,
+          },
+        },
         {
           $lookup: {
             from: "checkouts",
@@ -10640,10 +10659,6 @@ export const getFlashReportForDate = async (req, res) => {
           if (domestic) paxDomestic += pax;
           else paxForeign += pax;
 
-          const tariff = Number(Math.round(room?.priceLevelRate) || 0);
-
-          roomApartment += tariff;
-
           const extraBed = (doc?.additionalPaxDetails || []).reduce(
             (acc, item) =>
               item?.roomId?.toString() === room?.roomId?.toString()
@@ -10652,6 +10667,13 @@ export const getFlashReportForDate = async (req, res) => {
             0,
           );
 
+          // priceLevelRate is the accrued room amount and already contains
+          // the additional-pax/extra-bed charge. Split it before reporting so
+          // Apartment Charges and Extra Bed Charges do not overlap.
+          const accruedRoomCharge = Number(
+            Math.round(room?.priceLevelRate) || 0,
+          );
+          roomApartment += Math.max(0, accruedRoomCharge - extraBed);
           roomExtraBed += extraBed;
         });
 

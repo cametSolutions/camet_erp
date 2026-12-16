@@ -444,7 +444,7 @@ export default function HotelFlashReportPage() {
     (state) => state.selectedDate.flashReportDate,
   );
 
-  const { date, month, year, autoFetch } = flashReportDate;
+  const { date, month, year } = flashReportDate;
 
   const dispatch = useDispatch();
 
@@ -463,21 +463,6 @@ export default function HotelFlashReportPage() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    if ((autoFetch && cmp_id, selectedDate, selectedMonth, selectedYear)) {
-      loadReports();
-
-      dispatch(
-        setFlashReportDate({
-          autoFetch: true,
-          date: date,
-          month: month,
-          year: year,
-        }),
-      );
-    }
-  }, [autoFetch, cmp_id, selectedDate, selectedMonth, selectedYear]);
 
   const requestIdRef = useRef(0);
 

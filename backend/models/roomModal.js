@@ -72,4 +72,6 @@ const roomSchema = new mongoose.Schema({
   },
 
 }, { timestamps: true });
+
+roomSchema.index({ cmp_id: 1 });
 export default mongoose.model("Room", roomSchema);

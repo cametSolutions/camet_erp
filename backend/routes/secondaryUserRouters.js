@@ -64,6 +64,7 @@ import { fetchOutstandingDetails, fetchOutstandingTotal, getOutstandingSummary }
 import { addProduct, deleteProduct, productDetails, editProduct, getProducts, addProductSubDetails, getProductSubDetails, deleteProductSubDetails, editProductSubDetails, getAllProductsForExcel } from '../controllers/productController.js';
 import { getstockDetails } from '../controllers/stockController.js';
 import { addOrganizations, editOrg, getOrganizations } from '../controllers/organizationController.js';
+import { importCompanyMasters } from '../controllers/companyMasterImportController.js';
 import { addParty, addSubGroup, deleteParty, deleteSubGroup, editParty, editSubGroup, getSinglePartyDetails, getSubGroup, PartyList, checkoutPartyList } from '../controllers/partyController.js';
 import { addBankEntry, addCash, editBankEntry, editCash, findSourceBalance, findSourceDetails, findSourceTransactions, getBankEntryDetails, getCashDetails } from '../controllers/bankAndCashController.js';
 import { addAditionalCharge, deleteAdditionalCharge, EditAditionalCharge, fetchAdditionalCharges, fetchSingleAdditionalCharge } from '../controllers/additionalChargeContoller.js';
@@ -298,6 +299,7 @@ router.get('/PartyListWithOrderPending/:cmp_id', authSecondary, secondaryIsBlock
 router.post('/addOrganizations', authPrimary, secondaryIsBlocked, addOrganizations);
 router.get('/getOrganizations', authPrimary, secondaryIsBlocked, getOrganizations);
 router.post('/editOrg/:id', authPrimary, secondaryIsBlocked, editOrg);
+router.post('/companies/:targetCompanyId/import-masters', authPrimary, secondaryIsBlocked, importCompanyMasters);
 
 
 ////// sales summary
