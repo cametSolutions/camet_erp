@@ -398,6 +398,12 @@ bookingSchema.index(
   },
 );
 
+// Used by hotel reporting. arrivalDate is stored as an ISO-like YYYY-MM-DD
+// string, so this compound index also supports the report's range pre-filter.
+bookingSchema.index({ cmp_id: 1, arrivalDate: 1 });
+// Used by the flash-report checkout lookup.
+bookingSchema.index({ checkInId: 1 });
+
 export const Booking = mongoose.model("Booking", bookingSchema, "bookings");
 export const CheckIn = mongoose.model("CheckIn", bookingSchema, "checkins");
 export const CheckOut = mongoose.model("CheckOut", bookingSchema, "checkouts");

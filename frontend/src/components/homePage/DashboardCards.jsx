@@ -12,7 +12,8 @@ import hotelImg from "../../assets/images/hotel.png";
 import restaurantImg from "../../assets/images/restaurant.png";
 import Mixologist from "../../assets/images/Mixologist.jpg"
 import api from "@/api/api";
-import { BEVERAGE_INDUSTRY_CODE } from "../../../constants/industries.js";
+
+const BAR_APP_URL = import.meta.env.VITE_BAR_APP_URL;
 
 // API function to fetch dashboard counts
 const fetchDashboardCounts = async (cmp_id) => {
@@ -120,6 +121,7 @@ if (organization?.industry === 6) {
       subtitle: "Restaurant Management",
       link: "/sUsers/RestaurantDashboard",
     },
+  
     {
       icon: vouchers,
       subtitle: "Vouchers",
@@ -153,14 +155,24 @@ if (organization?.industry === 6) {
       link: "/sUsers/reports",
     },
   ];
-}else if (organization?.industry === 9) {
-  secondary = [
-   
+}
+
+ else if(organization?.industry === 9) {
+     secondary = [
+    {
+      icon: hotelImg,
+      subtitle: "Hotel Management",
+      link: "/sUsers/hotelDashBoard",
+    },
     {
       icon: Mixologist,
-      subtitle: "Bar Management",
-      link: "/sUsers/BarDashboard",
+      subtitle: "Restaurant $ Bar Management",
+      // The bar POS is a separate application, so it must be opened by URL
+      // instead of through the ERP's React Router.
+      link: BAR_APP_URL,
+      isBarSsoLaunch: true,
     },
+  
     {
       icon: vouchers,
       subtitle: "Vouchers",
@@ -173,7 +185,7 @@ if (organization?.industry === 6) {
       link: "/sUsers/reports",
     },
   ];
-}
+  }
 
 else {
   secondary = [
@@ -205,13 +217,7 @@ else {
   ];
 }
 
-  // if (organization?.industry === BEVERAGE_INDUSTRY_CODE) {
-  //   secondary.push({
-  //     icon: product,
-  //     subtitle: "Beverage",
-  //     link: "/sUsers/productList",
-  //   });
-  // }
+ 
 
   const cardData = {
     primary,
@@ -227,7 +233,7 @@ else {
       {cards.map((card, index) => (
         <div
           key={index}
-          onClick={() => handleLinkClick(card.link)}
+          onClick={() => handleLinkClick(card.link, card.isBarSsoLaunch)}
           className="flex flex-wrap"
         >
           <div className="w-full cursor-pointer relative">

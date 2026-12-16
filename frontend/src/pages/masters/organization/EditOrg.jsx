@@ -16,6 +16,7 @@ const EditOrg = () => {
 
   const dispatch = useDispatch();
   const [orgData, setOrgData] = useState({});
+  const [importSources, setImportSources] = useState([]);
 
   const { id } = useParams();
   const navigate = useNavigate();
@@ -34,6 +35,21 @@ const EditOrg = () => {
     };
     fetchSingleOrganization();
   }, []);
+
+  useEffect(() => {
+    const fetchImportSources = async () => {
+      try {
+        const res = await api.get("/api/sUsers/getOrganizations", {
+          params: { basicDetails: true },
+          withCredentials: true,
+        });
+        setImportSources((res.data.organizationData || []).filter((company) => company._id !== id));
+      } catch (error) {
+        setImportSources([]);
+      }
+    };
+    fetchImportSources();
+  }, [id]);
 
 
   const submitHandler = async (formData) => {
@@ -58,6 +74,19 @@ const EditOrg = () => {
     }
   };
 
+  const importCompanyData = async (sourceCompanyId) => {
+    try {
+      const res = await api.post(
+        `/api/sUsers/companies/${id}/import-masters`,
+        { sourceCompanyId },
+        { withCredentials: true },
+      );
+      toast.success(res.data.message);
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not import company data");
+    }
+  };
+
   return (
     <div className=" ">
       <section className=" bg-blueGray-50 ">
@@ -78,7 +107,12 @@ const EditOrg = () => {
                   </button> */}
               </div>
             </div>
-            <AddOrgForm orgData={orgData} onSubmit={submitHandler} />
+            <AddOrgForm
+              orgData={orgData}
+              onSubmit={submitHandler}
+              importSources={importSources}
+              onImport={importCompanyData}
+            />
           </div>
         </div>
       </section>
