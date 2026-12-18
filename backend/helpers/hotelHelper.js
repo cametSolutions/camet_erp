@@ -169,6 +169,7 @@ export const fetchBookingsFromDatabase = async (filter = {}, params = {}) => {
         .populate("selectedRooms.selectedPriceLevel")
         .populate("bookingId")
         .populate("checkInId")
+        .populate("originalCheckInId")
         .sort({ createdAt: -1 })
         .skip(limit > 0 ? skip : 0)
         .limit(limit > 0 ? limit : 0),
