@@ -390,19 +390,19 @@ const FlashReportPDF = ({
 
           <Text style={s.sectionTitle}>F&B REVENUE</Text>
           <R
-            label="Plan Rate (Accrued)"
+            label="Plan Rate (Excl. Tax)"
             d={dateData?.fbPlanRate}
             m={monthData?.fbPlanRate}
             y={yearData?.fbPlanRate}
           />
           <R
-            label="Room Service"
+            label="Room Service (Excl. Tax)"
             d={dateData?.fbRoomService}
             m={monthData?.fbRoomService}
             y={yearData?.fbRoomService}
           />
           <R
-            label="Restaurant"
+            label="Restaurant (Excl. Tax)"
             d={dateData?.fbRestaurant}
             m={monthData?.fbRestaurant}
             y={yearData?.fbRestaurant}
@@ -717,19 +717,19 @@ export default function HotelFlashReportPage() {
       [],
       ["F&B REVENUE"],
       [
-        "Plan Rate (Accrued)",
+        "Plan Rate (Excl. Tax)",
         dateData.fbPlanRate,
         monthData.fbPlanRate,
         yearData.fbPlanRate,
       ],
       [
-        "Room Service",
+        "Room Service (Excl. Tax)",
         dateData.fbRoomService,
         monthData.fbRoomService,
         yearData.fbRoomService,
       ],
       [
-        "Restaurant",
+        "Restaurant (Excl. Tax)",
         dateData.fbRestaurant,
         monthData.fbRestaurant,
         yearData.fbRestaurant,
@@ -1136,19 +1136,19 @@ export default function HotelFlashReportPage() {
 
                   <SectionHeader title="F&B REVENUE" />
                   <Row
-                    label="Plan Rate (Accrued)"
+                    label="Plan Rate (Excl. Tax)"
                     d={dateData.fbPlanRate}
                     m={monthData.fbPlanRate}
                     y={yearData.fbPlanRate}
                   />
                   <Row
-                    label="Room Service"
+                    label="Room Service (Excl. Tax)"
                     d={dateData.fbRoomService}
                     m={monthData.fbRoomService}
                     y={yearData.fbRoomService}
                   />
                   <Row
-                    label="Restaurant"
+                    label="Restaurant (Excl. Tax)"
                     d={dateData.fbRestaurant}
                     m={monthData.fbRestaurant}
                     y={yearData.fbRestaurant}

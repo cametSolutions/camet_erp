@@ -1261,7 +1261,7 @@ export const roomBooking = async (req, res) => {
             }
             delete selectedParty.accountGroup;
           }
-          console.log("line 1083 hotelcontroller");
+     
           const receipt = new ReceiptModel({
             createdAt: new Date(),
             date: await formatToLocalDate(new Date(), orgId, session),
@@ -5535,32 +5535,34 @@ export const getCheckoutStatementByDate = async (req, res) => {
       $gt: [{ $toDouble: "$totalAdvance" }, 0],
     };
 
-    const checkouts = await CheckOut.find({
-      cmp_id,
-      checkOutDate: { $gte: fromDate, $lte: toDate },
-    })
-      .lean()
-      .sort({ voucherNumber: 1 });
-
-    const bookings = await Booking.find({
+    // These reads are independent. Limit each response to statement fields
+    // and run them together instead of waiting for three sequential queries.
+    const statementFields =
+      "voucherNumber bookingDate arrivalDate arrivalTime checkOutDate checkOutTime newChecoutDate newCheckoutDateObj newCheckoutTime customerName guestName selectedRooms.roomName selectedRooms.roomTotal totalAmount grandTotal totalAdvance balanceToPay paymentMode paymenttypeDetails";
+    const advanceFilter = {
       cmp_id,
       $expr: {
         $and: [advanceTrackingExpr, advanceAmountExpr],
       },
-    })
-      .lean()
-      .sort({ voucherNumber: 1 });
+    };
 
-    console.log("bookings", bookings);
-
-    const checkings = await CheckIn.find({
-      cmp_id,
-      $expr: {
-        $and: [advanceTrackingExpr, advanceAmountExpr],
-      },
-    })
-      .lean()
-      .sort({ voucherNumber: 1 });
+    const [checkouts, bookings, checkings] = await Promise.all([
+      CheckOut.find({
+        cmp_id,
+        checkOutDate: { $gte: fromDate, $lte: toDate },
+      })
+        .select(statementFields)
+        .sort({ voucherNumber: 1 })
+        .lean(),
+      Booking.find(advanceFilter)
+        .select(statementFields)
+        .sort({ voucherNumber: 1 })
+        .lean(),
+      CheckIn.find(advanceFilter)
+        .select(statementFields)
+        .sort({ voucherNumber: 1 })
+        .lean(),
+    ]);
 
     const sumPaymentTypeDetails = (record) =>
       Number(record?.paymenttypeDetails?.cash || 0) +
@@ -5650,6 +5652,15 @@ export const getCheckoutStatementByDate = async (req, res) => {
         checkoutData.push({
           billNo: checkout.voucherNumber,
           date: checkout.bookingDate,
+          arrivalDate: checkout.arrivalDate || "",
+          arrivalTime: checkout.arrivalTime || "",
+          checkoutDate:
+            checkout.newChecoutDate ||
+            checkout.checkOutDate ||
+            checkout.newCheckoutDateObj ||
+            "",
+          checkoutTime:
+            checkout.newCheckoutTime || checkout.checkOutTime || "",
           documentSource: checkout.documentSource || "CHECKOUT",
           customerName: checkout.customerName,
           guestName: checkout.guestName,
@@ -6601,6 +6612,37 @@ export const getOccupancyCheckoutReport = async (req, res) => {
         }
 
         const pax = Number(room?.pax || 0);
+        const extraPersonTariff =
+          doc?.additionalPaxDetails?.reduce((acc, item) => {
+            return item?.roomId?.toString() === room?.roomId?.toString()
+              ? acc + Number(item?.rate || 0)
+              : acc;
+          }, 0) || 0;
+
+        const extraPersonTariffWithTax = Number(
+          room?.additionalPaxAmountWithTax || extraPersonTariff,
+        );
+        const foodPlanAmountWithTax = Number(
+          room?.foodPlanAmountWithTax || 0,
+        );
+        const savedFoodPlanAmountWithoutTax =
+          room?.foodPlanAmountWithOutTax;
+        const foodPlanTaxRate = Number(room?.foodPlanTaxRate || 0);
+        const foodPlanWithoutTax =
+          foodPlanAmountWithTax > 0 && foodPlanTaxRate > 0
+            ? Number(
+                (
+                  foodPlanAmountWithTax /
+                  (1 + foodPlanTaxRate / 100)
+                ).toFixed(2),
+              )
+            : Number(savedFoodPlanAmountWithoutTax || 0);
+
+        const additionalPax =
+          doc?.additionalPaxDetails?.filter(
+            (item) => item?.roomId?.toString() === room?.roomId?.toString(),
+          ).length || 0;
+
         const tariff = Number(
           Math.round(room.priceLevelRate) ||
             room?.baseAmount ||
@@ -6610,7 +6652,41 @@ export const getOccupancyCheckoutReport = async (req, res) => {
             0,
         );
 
-        roomRevenue += tariff;
+        const priceLevelRate = Number(room?.priceLevelRate || 0);
+        const taxPercentage = Number(room?.taxPercentage || 0);
+        const extraPersonTariffWithoutTax =
+          extraPersonTariffWithTax > 0 && taxPercentage > 0
+            ? Number(
+                (
+                  extraPersonTariffWithTax /
+                  (1 + taxPercentage / 100)
+                ).toFixed(2),
+              )
+            : extraPersonTariffWithTax;
+        const priceLevelTariff = priceLevelRate || tariff;
+        const roomTariffRate = doc?.addPaxWithRate
+          ? Math.max(0, priceLevelTariff - extraPersonTariffWithTax)
+          : priceLevelTariff;
+
+        // Mirror Bill Print: when Add Tax With Rate is enabled, the saved
+        // priceLevelRate already includes tax. When Add Extra Person With
+        // Rate is enabled, remove the extra-person amount before splitting
+        // the room tariff, as Bill Print does.
+        const tariffWithoutTax = doc?.addTaxWithRate
+          ? Number(
+              (roomTariffRate / (1 + taxPercentage / 100)).toFixed(2),
+            )
+          : roomTariffRate;
+        const tariffWithTax = doc?.addTaxWithRate
+          ? roomTariffRate
+          : Number(
+              (
+                roomTariffRate +
+                (roomTariffRate * taxPercentage) / 100
+              ).toFixed(2),
+            );
+
+        roomRevenue += tariffWithTax + extraPersonTariffWithTax;
         occupiedRoomNames.add(room?.roomName);
 
         const roomTypeName =
@@ -6655,18 +6731,6 @@ export const getOccupancyCheckoutReport = async (req, res) => {
           }
         }
 
-        const extraPersonTariff =
-          doc?.additionalPaxDetails?.reduce((acc, item) => {
-            return item?.roomId?.toString() === room?.roomId?.toString()
-              ? acc + Number(item?.rate || 0)
-              : acc;
-          }, 0) || 0;
-
-        const additionalPax =
-          doc?.additionalPaxDetails?.filter(
-            (item) => item?.roomId?.toString() === room?.roomId?.toString(),
-          ).length || 0;
-
         rows.push({
           slNo: rows.length + 1,
           room: room?.roomName || "",
@@ -6680,9 +6744,17 @@ export const getOccupancyCheckoutReport = async (req, res) => {
           departureDate: doc?.newChecoutDate || doc?.checkOutDate || "",
           departureTime: doc?.newCheckoutTime || doc?.checkOutTime || "",
           plan: planName,
-          tariff: tariff - extraPersonTariff,
-          extraPersonTariff,
-          totalTariffWithPax: tariff,
+          // Keep tariff for clients that still consume the existing field.
+          tariff: tariffWithTax,
+          tariffWithTax,
+          tariffWithoutTax,
+          extraPersonTariff: extraPersonTariffWithTax,
+          extraPersonTariffWithoutTax,
+          foodPlanWithTax: foodPlanAmountWithTax,
+          foodPlanWithoutTax,
+          totalTariffWithPax: Number(
+            (tariffWithTax + extraPersonTariffWithTax).toFixed(2),
+          ),
           discountPercent: 0,
           discountAmount: 0,
         });
@@ -6766,7 +6838,7 @@ export const getOccupancyCheckoutReport = async (req, res) => {
     console.error("getOccupancyCheckoutReport error:", error);
     return res.status(500).json({
       success: false,
-      message: "Failed to generate occupancy checkout report",
+      message: "Failed to generate occupancy report",
       error: error.message,
     });
   }
@@ -10677,10 +10749,43 @@ export const getFlashReportForDate = async (req, res) => {
           roomExtraBed += extraBed;
         });
 
-        foodPlanTotal += (doc?.foodPlan || []).reduce(
-          (acc, item) => acc + Number(item?.rate || 0),
-          0,
-        );
+        // Use the saved tax-exclusive food-plan amount for each room. Some
+        // older check-ins saved the same value in the with-tax and without-tax
+        // fields. In that case, derive the tax-exclusive amount from the
+        // food-plan tax rate instead.
+        foodPlanTotal += (doc?.selectedRooms || []).reduce((acc, room) => {
+          const foodPlanAmountWithTax = Number(
+            room?.foodPlanAmountWithTax || 0,
+          );
+          const savedFoodPlanAmountWithoutTax =
+            room?.foodPlanAmountWithOutTax;
+          const foodPlanTaxRate = Number(room?.foodPlanTaxRate || 0);
+
+          const hasIncorrectTaxExclusiveAmount =
+            foodPlanAmountWithTax > 0 &&
+            foodPlanTaxRate > 0 &&
+            Number(savedFoodPlanAmountWithoutTax || 0) ===
+              foodPlanAmountWithTax;
+
+          if (hasIncorrectTaxExclusiveAmount) {
+            return (
+              acc + foodPlanAmountWithTax / (1 + foodPlanTaxRate / 100)
+            );
+          }
+
+          if (
+            savedFoodPlanAmountWithoutTax !== undefined &&
+            savedFoodPlanAmountWithoutTax !== null
+          ) {
+            return acc + Number(savedFoodPlanAmountWithoutTax || 0);
+          }
+
+          const plan = (doc?.foodPlan || []).find(
+            (item) => item?.roomId?.toString() === room?.roomId?.toString(),
+          );
+
+          return acc + Number(plan?.rate || 0);
+        }, 0);
 
         if (checkoutInRange) {
           modRevenues += Number(

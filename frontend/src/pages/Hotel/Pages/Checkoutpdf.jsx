@@ -58,25 +58,11 @@ const HotelCheckoutStatement = () => {
     });
   }
 
+  function formatDateTime(date, time) {
+    const formattedDate = formatDate(date);
+    return [formattedDate, time].filter(Boolean).join(" ") || "-";
+  }
 
-  const { start, end, autoFetch } = foDailyBillDate;
-  
-  useEffect(() => {
-    if (
-      autoFetch &&
-      cmp_id 
-    ) {
-      fetchCheckoutData(start, end);
-  
-      dispatch(
-        setFoDailyBillDate({
-          autoFetch: true,
-          start: start,
-          end: end
-        })
-      );
-    }
-  }, [autoFetch, cmp_id]);
 
   function getCurrentDateTime() {
     const now = new Date();
@@ -152,10 +138,10 @@ const HotelCheckoutStatement = () => {
     }
 
     if (name === "fromDate") {
-      dispatch(setFoDailyBillDate({ start: newDate, end: toDate , autoFetch: true}));
+      dispatch(setFoDailyBillDate({ start: newDate, end: toDate, autoFetch: false }));
       setFromDate(newDate);
     } else {
-      dispatch(setFoDailyBillDate({ start: fromDate, end: newDate, autoFetch: true}));
+      dispatch(setFoDailyBillDate({ start: fromDate, end: newDate, autoFetch: false }));
       setToDate(newDate);
     }
   }
@@ -225,17 +211,16 @@ const HotelCheckoutStatement = () => {
   `,
   });
 
-  useEffect(() => {
-    if (fromDate && toDate && cmp_id) {
-      fetchCheckoutData();
-    }
-  }, [fromDate, toDate, cmp_id]);
-
   function renderTableHeader() {
     return (
       <tr className="border-b-2 border-black">
         <th className="text-left py-1.5 px-1 text-xs font-semibold">Bill #</th>
-        <th className="text-left py-1.5 px-1 text-xs font-semibold">Date</th>
+        <th className="text-left py-1.5 px-1 text-xs font-semibold">
+          Arrival
+        </th>
+        <th className="text-left py-1.5 px-1 text-xs font-semibold">
+          Checkout
+        </th>
         <th className="text-left py-1.5 px-1 text-xs font-semibold">
           bill Name
         </th>
@@ -284,7 +269,12 @@ const HotelCheckoutStatement = () => {
         className="border-b border-gray-200 text-xs hover:bg-gray-50"
       >
         <td className="py-1 px-1">{item.billNo || "-"}</td>
-        <td className="py-1 px-1">{formatDate(item.date)}</td>
+        <td className="py-1 px-1">
+          {formatDateTime(item.arrivalDate, item.arrivalTime)}
+        </td>
+        <td className="py-1 px-1">
+          {formatDateTime(item.checkoutDate, item.checkoutTime)}
+        </td>
         <td className="py-1 px-1">{item.customerName || "-"}</td>
         <td className="py-1 px-1">{item.guestName || "-"}</td>
         <td className="py-1 px-1">
@@ -361,7 +351,7 @@ const HotelCheckoutStatement = () => {
 
     return (
       <tr className="border-t-2 border-black font-semibold bg-gray-100 text-xs">
-        <td colSpan="4" className="py-1.5 px-1 text-left">
+        <td colSpan="5" className="py-1.5 px-1 text-left">
           {section.title} Total
         </td>
         <td className="py-1.5 px-1" />
@@ -392,7 +382,7 @@ const HotelCheckoutStatement = () => {
   function renderEmptyState(message = "No records found") {
     return (
       <tr>
-        <td colSpan="13" className="text-center py-6 text-gray-500">
+        <td colSpan="14" className="text-center py-6 text-gray-500">
           <div className="flex flex-col items-center">
             <svg
               className="w-12 h-12 text-gray-300 mb-3"
@@ -426,7 +416,7 @@ const HotelCheckoutStatement = () => {
           <thead>{renderTableHeader()}</thead>
           <tbody>
             <tr className="border-b border-gray-300 bg-gray-50">
-              <td colSpan="13" className="py-1.5 px-1 font-semibold text-xs">
+              <td colSpan="14" className="py-1.5 px-1 font-semibold text-xs">
                 {section.title} ({section.items.length}{" "}
                 {section.items.length === 1 ? "record" : "records"})
               </td>
@@ -625,6 +615,15 @@ const HotelCheckoutStatement = () => {
                   />
                 </div>
               </div>
+
+              <button
+                type="button"
+                onClick={fetchCheckoutData}
+                disabled={loading || !fromDate || !toDate || !cmp_id}
+                className="rounded bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-400"
+              >
+                {loading ? "Loading..." : "Get Report"}
+              </button>
             </div>
 
             <div className="text-xs md:text-sm">

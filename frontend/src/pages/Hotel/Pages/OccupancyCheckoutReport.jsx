@@ -155,7 +155,7 @@ const OccupancyCheckoutReport = () => {
     doc.text(owner?.companyName || owner?.name || "Occupancy Report", 14, 12);
 
     doc.setFontSize(13);
-    doc.text("Occupancy Checkout Report", 14, 19);
+    doc.text("Occupancy Report", 14, 19);
 
     doc.setFontSize(9);
     doc.setTextColor(100, 116, 139);
@@ -177,8 +177,12 @@ const OccupancyCheckoutReport = () => {
         "Arrival",
         "Departure",
         "Plan",
-        "Tariff",
-        "Extra Person",
+        "Tariff (With Tax)",
+        "Tariff (Without Tax)",
+        "Extra Person (With Tax)",
+        "Extra Person (Without Tax)",
+        "Food Plan (With Tax)",
+        "Food Plan (Without Tax)",
         "Total Tariff",
         "Disc %",
         "Discount Amt.",
@@ -206,8 +210,12 @@ const OccupancyCheckoutReport = () => {
         `${formatDateTime(row.arrivalDate)} ${row.arrivalTime || ""}`.trim(),
         `${formatDateTime(row.departureDate)} ${row.departureTime || ""}`.trim(),
         row.plan || "",
-        row.tariff || 0,
+        row.tariffWithTax ?? row.tariff ?? 0,
+        row.tariffWithoutTax ?? row.tariff ?? 0,
         row.extraPersonTariff || 0,
+        row.extraPersonTariffWithoutTax || 0,
+        row.foodPlanWithTax || 0,
+        row.foodPlanWithoutTax || 0,
         row.totalTariffWithPax || 0,
         row.discountPercent || 0,
         row.discountAmount || 0,
@@ -326,7 +334,7 @@ const OccupancyCheckoutReport = () => {
     });
 
     doc.save(
-      `occupancy-checkout-report-${filters.fromDate}-to-${filters.toDate}.pdf`,
+      `occupancy report-${filters.fromDate}-to-${filters.toDate}.pdf`,
     );
   };
 
@@ -345,8 +353,13 @@ const OccupancyCheckoutReport = () => {
       Departure:
         `${item.departureDate || ""} ${item.departureTime || ""}`.trim(),
       Plan: item.plan,
-      Tariff: item.tariff,
-      TariffWithPax: item.tariff,
+      "Tariff (With Tax)": item.tariffWithTax ?? item.tariff ?? 0,
+      "Tariff (Without Tax)": item.tariffWithoutTax ?? item.tariff ?? 0,
+      "Extra Person (With Tax)": item.extraPersonTariff ?? 0,
+      "Extra Person (Without Tax)": item.extraPersonTariffWithoutTax ?? 0,
+      "Food Plan (With Tax)": item.foodPlanWithTax ?? 0,
+      "Food Plan (Without Tax)": item.foodPlanWithoutTax ?? 0,
+      "Total Tariff": item.totalTariffWithPax ?? 0,
       "Disc %": item.discountPercent,
       "Discount Amount": item.discountAmount,
     }));
@@ -474,6 +487,10 @@ const OccupancyCheckoutReport = () => {
       { wch: 14 },
       { wch: 10 },
       { wch: 10 },
+      { wch: 18 },
+      { wch: 14 },
+      { wch: 18 },
+      { wch: 18 },
     ];
 
     XLSX.utils.book_append_sheet(wb, ws, "Occupancy Report");
@@ -500,7 +517,7 @@ const OccupancyCheckoutReport = () => {
             <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
               <div>
                 <h1 className="text-lg font-semibold text-slate-900 md:text-xl">
-                  Occupancy Checkout Report
+                  Occupancy Report
                 </h1>
                 <p className="mt-0.5 text-[11px] text-slate-500">
                   Checkout report with statistics, plan summary and room status
@@ -601,8 +618,24 @@ const OccupancyCheckoutReport = () => {
                     <th className="px-1.5 py-1.5">Arrival</th>
                     <th className="px-1.5 py-1.5">Departure</th>
                     <th className="px-1.5 py-1.5">Plan</th>
-                    <th className="px-1.5 py-1.5 text-right">Tariff</th>
-                    <th className="px-1.5 py-1.5 text-right">Extra Person</th>
+                    <th className="px-1.5 py-1.5 text-right">
+                      Tariff (With Tax)
+                    </th>
+                    <th className="px-1.5 py-1.5 text-right">
+                      Tariff (Without Tax)
+                    </th>
+                    <th className="px-1.5 py-1.5 text-right">
+                      Extra Person (With Tax)
+                    </th>
+                    <th className="px-1.5 py-1.5 text-right">
+                      Extra Person (Without Tax)
+                    </th>
+                    <th className="px-1.5 py-1.5 text-right">
+                      Food Plan (With Tax)
+                    </th>
+                    <th className="px-1.5 py-1.5 text-right">
+                      Food Plan (Without Tax)
+                    </th>
                     <th className="px-1.5 py-1.5 text-right">Total Tariff</th>
                     <th className="px-1.5 py-1.5 text-right">Disc %</th>
                     <th className="px-1.5 py-1.5 text-right">Discount Amt.</th>
@@ -612,7 +645,7 @@ const OccupancyCheckoutReport = () => {
                   {loading ? (
                     <tr>
                       <td
-                        colSpan="12"
+                        colSpan="19"
                         className="px-1.5 py-6 text-center text-slate-500"
                       >
                         Loading report...
@@ -659,10 +692,22 @@ const OccupancyCheckoutReport = () => {
                           </td>
                           <td className="px-1.5 py-1.5">{row.plan}</td>
                           <td className="px-1.5 py-1.5 text-right">
-                            {row.tariff }
+                            {row.tariffWithTax ?? row.tariff ?? 0}
+                          </td>
+                          <td className="px-1.5 py-1.5 text-right">
+                            {row.tariffWithoutTax ?? row.tariff ?? 0}
                           </td>
                           <td className="px-1.5 py-1.5 text-right">
                             {row.extraPersonTariff}
+                          </td>
+                          <td className="px-1.5 py-1.5 text-right">
+                            {row.extraPersonTariffWithoutTax ?? 0}
+                          </td>
+                          <td className="px-1.5 py-1.5 text-right">
+                            {row.foodPlanWithTax ?? 0}
+                          </td>
+                          <td className="px-1.5 py-1.5 text-right">
+                            {row.foodPlanWithoutTax ?? 0}
                           </td>
                           <td className="px-1.5 py-1.5 text-right">
                             {row.totalTariffWithPax}
@@ -678,7 +723,7 @@ const OccupancyCheckoutReport = () => {
                   ) : (
                     <tr>
                       <td
-                        colSpan="12"
+                        colSpan="19"
                         className="px-1.5 py-6 text-center text-slate-500"
                       >
                         No data found
