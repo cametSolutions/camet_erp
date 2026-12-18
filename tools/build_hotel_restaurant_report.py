@@ -266,7 +266,7 @@ def build():
         ["Login Report", "Check-in records, status summary, created-by user, room swap and partial checkout history; exportable as PDF or Excel."],
         ["Tourist Report", "Guest stay data including identity and travel/foreign-national fields."],
         ["Food Plan Report", "Food plan usage and related totals."],
-        ["Occupancy Checkout Report", "Checked-out occupancy and revenue data."],
+        ["Occupancy Report", "Checked-out occupancy and revenue data."],
         ["Travel Agent / FO Sales Summary", "Agent-related and front-office sales reporting."],
         ["Cancellation Report", "Cancelled booking, check-in, checkout, KOT, receipt, and sale records in one report."],
         ["Restaurant KOT Register", "KOT-level operational history and cancellation/payment state."],

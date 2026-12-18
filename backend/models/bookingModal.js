@@ -401,6 +401,8 @@ bookingSchema.index(
 // Used by hotel reporting. arrivalDate is stored as an ISO-like YYYY-MM-DD
 // string, so this compound index also supports the report's range pre-filter.
 bookingSchema.index({ cmp_id: 1, arrivalDate: 1 });
+// Used by the FO Daily Statement checkout date-range query.
+bookingSchema.index({ cmp_id: 1, checkOutDate: 1 });
 // Used by the flash-report checkout lookup.
 bookingSchema.index({ checkInId: 1 });
 
