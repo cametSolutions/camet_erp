@@ -12,6 +12,7 @@ function AddPartyForm({
   loading,
   setLoading,
   allowEditing = true,
+  defaultPartyName = "",
 }) {
   // const [tab, setTab] = useState("business");
   const [accountGroup, setAccountGroup] = useState("");
@@ -104,6 +105,10 @@ function AddPartyForm({
       setIsHotelAgent(isHotelAgent);
     }
   }, [partyDetails]);
+
+  useEffect(() => {
+    if (defaultPartyName) setPartyName(defaultPartyName);
+  }, [defaultPartyName]);
 
   const handleAccountGroup = (value) => {
     setAccountGroup(value);

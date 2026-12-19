@@ -47,6 +47,17 @@ function AddPartySecondary() {
         queryKey: ["dashboardCounts", companyId],
       });
 
+      // The detailed-add action originated from the desktop sales voucher.
+      // Keep the voucher open and immediately select the newly created customer.
+      if (from === "desktopSales") {
+        dispatch(addPartyInCommonVouchers(res.data.result));
+        queryClient.invalidateQueries({
+          queryKey: ["desktop-sale-parties", companyId],
+        });
+        navigate(location.state?.returnTo || "/sUsers/sales", { replace: true });
+        return;
+      }
+
       // Check for returnUrl first (from KOT page)
       if (returnUrl) {
         navigate(decodeURIComponent(returnUrl), { replace: true });
@@ -88,7 +99,7 @@ function AddPartySecondary() {
     <div className=" ">
       <TitleDiv
         title={"Add Party"}
-        from={from}
+        from={from === "desktopSales" ? "" : from}
         loading={loading}
         fromPayment={from === "/sUsers/kotPage" ? true : false}
       />
@@ -98,6 +109,7 @@ function AddPartySecondary() {
         userType="secondary"
         loading={loading}
         setLoading={setLoading}
+        defaultPartyName={location.state?.partyName}
       />
     </div>
   );
