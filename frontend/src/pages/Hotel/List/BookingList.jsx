@@ -2380,20 +2380,20 @@ function BookingList() {
               ? "CHK-IN NO"
               : "BK NO"}
         </div>
-        <div className="w-20 text-center">GUEST</div>
+        <div className="w-40 text-center">GUEST</div>
         <div className="w-20 text-center">ROOM</div>
         <div className="w-28 text-center">ARR DATE</div>
         <div className="w-28 text-center">TARIFF</div>
         <div className="w-16 text-center">PAX</div>
         <div className="w-16 text-center">EX.PAX</div>
-        <div className="w-20 text-center">FDP</div>
+        <div className="w-28 text-center">FDP</div>
         <div className="w-28 text-center">FDP.AMT</div>
         <div className="w-28 text-center">AGENT</div>
 
         {isCheckoutList && <div className="w-28 text-center">PAY STATUS</div>}
 
         <div className="w-24 text-center">ADV</div>
-        <div className="w-24 text-center">RES.AMT</div>
+        <div className="w-28 text-center">RES.AMT</div>
         <div className="w-24 text-center">ROOM.AMT</div>
         <div className="w-28 text-center">TOTAL</div>
         <div className="w-32 text-center">ACTIONS</div>
@@ -2783,7 +2783,7 @@ function BookingList() {
             </div>
 
             {/* 🔹 ACTION BUTTONS */}
-            <div className="w-32 flex items-center justify-center gap-1">
+            <div className="w-32 flex items-center justify-center ">
               {((location.pathname === "/sUsers/bookingList" &&
                 el?.status != "checkIn") ||
                 (el?.status != "checkOut" &&
@@ -2883,16 +2883,18 @@ function BookingList() {
                       },
                     );
                   }}
-                  className="bg-green-600 hover:bg-green-500 text-white font-semibold py-1 px-3 rounded text-xs transition duration-300"
+                  className="text-green-600 hover:text-green-700 p-1.5 text-xs transition duration-300 inline-flex items-center justify-center"
+                  title="Print checkout bill"
+                  aria-label="Print checkout bill"
                 >
-                  Print
+                  <Printer size={14} strokeWidth={2.2} />
                 </button>
               )}
               {location.pathname === "/sUsers/checkOutList" &&
                 getIdProofDocuments(el).length > 0 && (
                   <button
                     onClick={(event) => downloadIdProofDocuments(event, el)}
-                    className="bg-violet-600 hover:bg-violet-500 text-white font-semibold p-1.5 rounded text-xs transition duration-300 inline-flex items-center justify-center"
+                    className="text-violet-600 hover:text-violet-700 p-1.5 text-xs transition duration-300 inline-flex items-center justify-center"
                     title={`Download ${getIdProofDocuments(el).length} ID proof document(s)`}
                     aria-label={`Download ${getIdProofDocuments(el).length} ID proof document(s)`}
                   >
@@ -2907,9 +2909,11 @@ function BookingList() {
                       setIsEditModalOpen(true);
                       setSelectedEditBooking(el);
                     }}
-                    className="bg-blue-600 hover:bg-blue-500 text-white font-semibold py-1 px-3 rounded text-xs transition duration-300"
+                    className="text-blue-600 hover:text-blue-700 p-1.5 text-xs transition duration-300 inline-flex items-center justify-center"
+                    title="Edit checkout"
+                    aria-label="Edit checkout"
                   >
-                    Edit
+                    <FaEdit size={14} />
                   </button>
                 )}
               {(el?.status != "checkIn" &&
