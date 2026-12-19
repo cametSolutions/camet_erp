@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import CreatableSelect from "react-select/creatable";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useDispatch } from "react-redux";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import api from "../../../api/api";
 import { createDesktopCustomer } from "./createDesktopCustomer";
@@ -17,6 +17,8 @@ export default function DesktopPartySearch({ cmpId, party, locked, voucherType =
   const billToVoucher = voucherType === "debitNote" ? "DebitNote" : isPurchase ? "Purchase" : voucherType === "creditNote" ? "CreditNote" : voucherType === "saleOrder" ? "SalesOrder" : "Sales";
   const dispatch = useDispatch();
   const queryClient = useQueryClient();
+  const location = useLocation();
+  const navigate = useNavigate();
   const creatingRef = useRef(false);
   const partySelectRef = useRef(null);
   const [creating, setCreating] = useState(false);
@@ -64,6 +66,22 @@ export default function DesktopPartySearch({ cmpId, party, locked, voucherType =
       setCreating(false);
     }
   };
+  const canCreateCustomer = !!input.trim() && !creating && !isFetching && !isError && input === search && !data.some(customer => customer.partyName?.trim().toLowerCase() === input.trim().toLowerCase());
+  const detailedCustomerOption = !isPurchase && canCreateCustomer ? {
+    _id: "__detailed_customer__",
+    partyName: `+ Add detailed customer “${input.trim()}”`,
+    customerName: input.trim(),
+    action: "detailedCustomer",
+  } : null;
+  const openDetailedCustomerForm = enteredName => {
+    navigate("/sUsers/addParty", {
+      state: {
+        from: "desktopSales",
+        partyName: enteredName.trim(),
+        returnTo: `${location.pathname}${location.search}`,
+      },
+    });
+  };
   return <div className="sales-party-search">
     <label htmlFor="desktop-sale-party">{isPurchase ? "Supplier" : "Customer"}</label>
     <div className="sales-party-control">
@@ -72,15 +90,15 @@ export default function DesktopPartySearch({ cmpId, party, locked, voucherType =
     {voucherType === "debitNote" && party?._id && <DebitNotePartyPurchases key={party?._id || "none"} cmpId={cmpId} party={party} locked={locked} />}
     <div className="credit-note-party-select"><CreatableSelect ref={partySelectRef} inputId="desktop-sale-party" instanceId="desktop-sale-party"
       placeholder={creating ? "Adding customer…" : isPurchase ? "Search supplier…" : "Search or add customer…"} isClearable isDisabled={locked || creating}
-      value={party?._id ? party : null} options={input === search ? data : []}
+      value={party?._id ? party : null} options={input === search ? [...data, ...(detailedCustomerOption ? [detailedCustomerOption] : [])] : []}
       getOptionLabel={option => option.__isNew__ ? option.label : option.partyName} getOptionValue={option => option.__isNew__ ? option.value : option._id}
       inputValue={input} filterOption={null} onInputChange={setInput} isLoading={creating || isFetching || input !== search}
-      isValidNewOption={isPurchase ? () => false : (name => !!name.trim() && !creating && !isFetching && !isError && input === search && !data.some(customer => customer.partyName?.trim().toLowerCase() === name.trim().toLowerCase()))}
-      createOptionPosition="last" formatCreateLabel={name => `+ Add customer “${name.trim()}” · Sundry Debtors`}
+      isValidNewOption={isPurchase ? () => false : () => canCreateCustomer}
+      createOptionPosition="first" formatCreateLabel={name => `+ Quick add customer “${name.trim()}” · Sundry Debtors`}
 
       onCreateOption={createCustomer}
       noOptionsMessage={() => isError ? "Unable to load parties. Try searching again." : isPurchase ? "No suppliers found" : "No customers found"}
-      onChange={selectParty}
+      onChange={selected => selected?.action === "detailedCustomer" ? openDetailedCustomerForm(selected.customerName) : selectParty(selected)}
       menuPortalTarget={document.body} menuPosition="fixed" maxMenuHeight={240}
       styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }), control: base => ({ ...base, fontSize: 12, minHeight: 30 }), valueContainer: base => ({ ...base, padding: "0 6px" }), indicatorsContainer: base => ({ ...base, height: 28 }), option: base => ({ ...base, fontSize: 12, padding: "7px 10px" }) }}
     />
