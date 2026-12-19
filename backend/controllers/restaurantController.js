@@ -2411,16 +2411,43 @@ export const getSalePrintData = async (req, res) => {
     });
   }
 };
-// controllers/tableController.js
+// Table Master helpers shared by the existing ERP and authenticated Bar callers.
+const tableNumberQuery = (number) => ({ $regex: `^\\s*${number.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`, $options: "i" });
+const tableHasDependencies = async (companyId, number) => {
+  if (typeof number !== 'string' || !number.trim()) return false;
+  const filter = { cmp_id: companyId, $or: [{ tableNumber: tableNumberQuery(number) }, { "customer.tableNumber": tableNumberQuery(number) }] };
+  const [kot, sale] = await Promise.all([kotModal.exists(filter), salesModel.exists(filter)]);
+  return !!(kot || sale);
+};
+const invalidTableFields = (body, res) => {
+  const errors = {};
+  if (typeof body.tableNumber !== 'string' || !body.tableNumber.trim()) errors.tableNumber = "Table number is required";
+  if (body.description != null && typeof body.description !== 'string') errors.description = "Enter a valid description";
+  if (Object.keys(errors).length) {
+    res.status(400).json({ message: Object.values(errors)[0], errors });
+    return true;
+  }
+  return false;
+};
 
 export const saveTableNumber = async (req, res) => {
   try {
     const { cmp_id } = req.params;
-    const { tableNumber, status, description } = req.body;
-    let alreadyExists = await Table.findOne({ tableNumber, cmp_id });
+    const { tableNumber, status, description, seats } = req.body;
+    if (invalidTableFields(req.body, res)) return;
+
+    if (seats !== undefined && seats !== null && (!Number.isInteger(seats) || seats <= 0 || seats > 12)) {
+      return res.status(400).json({
+        success: false,
+        message: "Seats must be a whole number between 1 and 12",
+        errors: { seats: "Seats must be a whole number between 1 and 12" },
+      });
+    }
+
+    let alreadyExists = await Table.findOne({ tableNumber: tableNumberQuery(tableNumber.trim()), cmp_id });
 
     if (alreadyExists) {
-      return res.status(400).json({ message: "Table number already exists" });
+      return res.status(409).json({ message: "Table number already exists", errors: { tableNumber: "Table number already exists" } });
     }
 
     if (!tableNumber) {
@@ -2429,9 +2456,11 @@ export const saveTableNumber = async (req, res) => {
 
     const newTable = new Table({
       cmp_id,
-      tableNumber,
-      description,
+      tableNumber: tableNumber.trim(),
+      description: description?.trim() ?? "",
       status: status || "available",
+      ...(req.owner && { primary_user_id: req.owner }),
+      ...(seats != null && { seats }),
     });
 
     await newTable.save();
@@ -2459,7 +2488,10 @@ export const getTables = async (req, res) => {
     const tables = await Table.find({ cmp_id: cmp_id });
     res.status(200).json({
       success: true,
-      tables, // array of table documents with fields like _id, tableNumber etc.
+      tables: tables.map((table) => {
+        const data = table.toObject();
+        return { ...data, seats: data.seats ?? 4 };
+      }),
     });
   } catch (error) {
     console.error("Error fetching tables:", error);
@@ -2472,7 +2504,17 @@ export const getTables = async (req, res) => {
 export const updateTable = async (req, res) => {
   try {
     const { id } = req.params;
-    const { tableNumber, description } = req.body;
+    const { tableNumber, description, seats } = req.body;
+    if (invalidTableFields(req.body, res)) return;
+
+    if (seats !== undefined && seats !== null && (!Number.isInteger(seats) || seats <= 0 || seats > 12)) {
+      return res.status(400).json({
+        success: false,
+        message: "Seats must be a whole number between 1 and 12",
+        errors: { seats: "Seats must be a whole number between 1 and 12" },
+      });
+    }
+
 
     if (!id) {
       return res
@@ -2488,16 +2530,23 @@ export const updateTable = async (req, res) => {
 
     // Check if table exists
     const existingTable = await Table.findById(id);
-    if (!existingTable) {
+    if (!existingTable || (req.tableCompanyId && String(existingTable.cmp_id) !== String(req.tableCompanyId))) {
       return res
         .status(404)
         .json({ success: false, message: "Table not found" });
     }
 
+    if (seats !== undefined && (seats ?? 0) < (existingTable.occupancy?.occupiedSeats ?? 0)) {
+      return res.status(409).json({
+        success: false,
+        message: "Capacity cannot be less than occupied seats",
+      });
+    }
+
     // Check if the new table number already exists for this company (excluding current table)
     const duplicateTable = await Table.findOne({
-      companyId: existingTable.companyId,
-      tableNumber: tableNumber.trim(),
+      cmp_id: existingTable.cmp_id,
+      tableNumber: tableNumberQuery(tableNumber.trim()),
       _id: { $ne: id },
     });
 
@@ -2505,19 +2554,37 @@ export const updateTable = async (req, res) => {
       return res.status(409).json({
         success: false,
         message: "Table number already exists",
+        errors: { tableNumber: "Table number already exists" },
       });
     }
 
+    if (tableNumber.trim() !== existingTable.tableNumber && await tableHasDependencies(existingTable.cmp_id, existingTable.tableNumber)) {
+      return res.status(409).json({ message: "Cannot renumber a table referenced by tickets or sales", errors: { tableNumber: "This table number is used by tickets or sales" } });
+    }
+
     // Update table
-    const updatedTable = await Table.findByIdAndUpdate(
-      id,
+    // Recheck capacity atomically in case occupancy changed after the read.
+    const updatedTable = await Table.findOneAndUpdate(
+      {
+        _id: id,
+        cmp_id: existingTable.cmp_id,
+        ...(seats !== undefined && { $or: [
+          { "occupancy.occupiedSeats": { $exists: false } },
+          { "occupancy.occupiedSeats": { $lte: seats ?? 0 } },
+        ] }),
+      },
       {
         tableNumber: tableNumber.trim(),
-        description: description.trim(),
+        description: description?.trim() ?? existingTable.description ?? "",
+        ...(seats !== undefined && (seats === null ? { $unset: { seats: 1 } } : { seats })),
         updatedAt: new Date(),
       },
       { new: true, runValidators: true },
     );
+
+    if (!updatedTable) {
+      return res.status(409).json({ success: false, message: "Table changed; refresh and check occupied seats" });
+    }
 
     res.status(200).json({
       success: true,
@@ -2561,23 +2628,28 @@ export const deleteTable = async (req, res) => {
 
     // Check if table exists
     const existingTable = await Table.findById(id);
-    if (!existingTable) {
+    if (!existingTable || (req.tableCompanyId && String(existingTable.cmp_id) !== String(req.tableCompanyId))) {
       return res
         .status(404)
         .json({ success: false, message: "Table not found" });
     }
 
-    // Optional: Check if table is currently in use (has active orders, reservations, etc.)
-    // const hasActiveOrders = await Order.findOne({ tableId: id, status: 'active' });
-    // if (hasActiveOrders) {
-    //   return res.status(409).json({
-    //     success: false,
-    //     message: "Cannot delete table with active orders"
-    //   });
-    // }
+    if (await tableHasDependencies(existingTable.cmp_id, existingTable.tableNumber)) {
+      return res.status(409).json({ success: false, message: "Cannot delete a table referenced by tickets or sales", code: "TABLE_IN_USE" });
+    }
 
-    // Delete table
-    await Table.findByIdAndDelete(id);
+    // Legacy occupancy is also a blocker until modules coordinate physical tables.
+    const deletedTable = await Table.findOneAndDelete({
+      _id: id,
+      cmp_id: existingTable.cmp_id,
+      status: { $nin: ["occupied", "reserved"] },
+      "occupancy.reference_id": null,
+      "occupancy.status": { $ne: "occupied" },
+      "occupancy.occupiedSeats": { $not: { $gt: 0 } },
+    });
+    if (!deletedTable) {
+      return res.status(409).json({ success: false, message: "Cannot delete an occupied table; refresh and check its status" });
+    }
 
     res.status(200).json({
       success: true,
