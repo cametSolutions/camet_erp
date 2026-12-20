@@ -41,6 +41,7 @@ const TimeSelector = ({
     };
     
     const parsed = parseTime(defaultTime);
+    setSelectedTime(defaultTime);
     setHour(parsed.hour);
     setMinute(parsed.minute);
     setPeriod(parsed.period);
@@ -51,7 +52,7 @@ const TimeSelector = ({
     
     const handleClickOutside = (event) => {
       if (containerRef.current && !containerRef.current.contains(event.target)) {
-        handleCancel();
+        handleConfirm();
       }
     };
 
@@ -59,7 +60,7 @@ const TimeSelector = ({
       document.addEventListener('mousedown', handleClickOutside);
       return () => document.removeEventListener('mousedown', handleClickOutside);
     }
-  }, [isEditing]);
+  }, [isEditing, hour, minute, period]);
 
   // Handle keyboard events
   useEffect(() => {
@@ -85,7 +86,7 @@ const TimeSelector = ({
     if(selectedTime){
       onTimeChange(selectedTime)
     }
-  },[selectedTime])
+  }, [selectedTime])
 
   const handleEdit = () => {
     setIsEditing(true);
