@@ -10,6 +10,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import api from "../../../api/api";
 import { createDesktopCustomer } from "./createDesktopCustomer";
+import { createDesktopSupplier } from "./createDesktopSupplier";
 import { addParty, addBillToParty, addShipToParty, removeParty } from "../../../../slices/voucherSlices/commonVoucherSlice";
 
 export default function DesktopPartySearch({ cmpId, party, locked, voucherType = "sales" }) {
@@ -47,37 +48,49 @@ export default function DesktopPartySearch({ cmpId, party, locked, voucherType =
       setTimeout(() => document.getElementById("desktop-sale-product")?.focus(), 0);
     }
   };
-  const createCustomer = async enteredName => {
-    if (creatingRef.current || locked || isPurchase) return;
+  const createParty = async enteredName => {
+    if (creatingRef.current || locked) return;
     creatingRef.current = true;
     setCreating(true);
     try {
-      const customer = await createDesktopCustomer(api, cmpId, enteredName);
-      selectParty(customer);
+      const partyToCreate = isPurchase
+        ? createDesktopSupplier
+        : createDesktopCustomer;
+      const newParty = await partyToCreate(api, cmpId, enteredName);
+      selectParty(newParty);
       setInput("");
       queryClient.invalidateQueries({ queryKey: ["desktop-sale-parties", cmpId] });
       queryClient.invalidateQueries({ queryKey: ["dashboardCounts", cmpId] });
-      toast.success("Customer added under Sundry Debtors");
+      toast.success(
+        isPurchase
+          ? "Supplier added under Sundry Creditors"
+          : "Customer added under Sundry Debtors",
+      );
     } catch (error) {
       setInput(enteredName);
-      toast.error(error.response?.data?.message || error.message || "Unable to add customer.");
+      toast.error(
+        error.response?.data?.message ||
+          error.message ||
+          `Unable to add ${isPurchase ? "supplier" : "customer"}.`,
+      );
     } finally {
       creatingRef.current = false;
       setCreating(false);
     }
   };
-  const canCreateCustomer = !!input.trim() && !creating && !isFetching && !isError && input === search && !data.some(customer => customer.partyName?.trim().toLowerCase() === input.trim().toLowerCase());
-  const detailedCustomerOption = !isPurchase && canCreateCustomer ? {
-    _id: "__detailed_customer__",
-    partyName: `+ Add detailed customer “${input.trim()}”`,
-    customerName: input.trim(),
-    action: "detailedCustomer",
+  const canCreateParty = !!input.trim() && !creating && !isFetching && !isError && input === search && !data.some(customer => customer.partyName?.trim().toLowerCase() === input.trim().toLowerCase());
+  const detailedPartyOption = canCreateParty ? {
+    _id: "__detailed_party__",
+    partyName: `+ Add detailed ${isPurchase ? "supplier" : "customer"} “${input.trim()}”`,
+    partyNameToCreate: input.trim(),
+    action: "detailedParty",
   } : null;
-  const openDetailedCustomerForm = enteredName => {
+  const openDetailedPartyForm = enteredName => {
     navigate("/sUsers/addParty", {
       state: {
-        from: "desktopSales",
+        from: "desktopVoucher",
         partyName: enteredName.trim(),
+        defaultAccountGroupName: isPurchase ? "Sundry Creditors" : "Sundry Debtors",
         returnTo: `${location.pathname}${location.search}`,
       },
     });
@@ -89,16 +102,16 @@ export default function DesktopPartySearch({ cmpId, party, locked, voucherType =
     {voucherType === "creditNote" && party?._id && <CreditNotePartySales key={party?._id || "none"} cmpId={cmpId} party={party} locked={locked} />}
     {voucherType === "debitNote" && party?._id && <DebitNotePartyPurchases key={party?._id || "none"} cmpId={cmpId} party={party} locked={locked} />}
     <div className="credit-note-party-select"><CreatableSelect ref={partySelectRef} inputId="desktop-sale-party" instanceId="desktop-sale-party"
-      placeholder={creating ? "Adding customer…" : isPurchase ? "Search supplier…" : "Search or add customer…"} isClearable isDisabled={locked || creating}
-      value={party?._id ? party : null} options={input === search ? [...data, ...(detailedCustomerOption ? [detailedCustomerOption] : [])] : []}
+      placeholder={creating ? `Adding ${isPurchase ? "supplier" : "customer"}…` : isPurchase ? "Search or add supplier…" : "Search or add customer…"} isClearable isDisabled={locked || creating}
+      value={party?._id ? party : null} options={input === search ? [...data, ...(detailedPartyOption ? [detailedPartyOption] : [])] : []}
       getOptionLabel={option => option.__isNew__ ? option.label : option.partyName} getOptionValue={option => option.__isNew__ ? option.value : option._id}
       inputValue={input} filterOption={null} onInputChange={setInput} isLoading={creating || isFetching || input !== search}
-      isValidNewOption={isPurchase ? () => false : () => canCreateCustomer}
-      createOptionPosition="first" formatCreateLabel={name => `+ Quick add customer “${name.trim()}” · Sundry Debtors`}
+      isValidNewOption={() => canCreateParty}
+      createOptionPosition="first" formatCreateLabel={name => `+ Quick add ${isPurchase ? "supplier" : "customer"} “${name.trim()}” · ${isPurchase ? "Sundry Creditors" : "Sundry Debtors"}`}
 
-      onCreateOption={createCustomer}
+      onCreateOption={createParty}
       noOptionsMessage={() => isError ? "Unable to load parties. Try searching again." : isPurchase ? "No suppliers found" : "No customers found"}
-      onChange={selected => selected?.action === "detailedCustomer" ? openDetailedCustomerForm(selected.customerName) : selectParty(selected)}
+      onChange={selected => selected?.action === "detailedParty" ? openDetailedPartyForm(selected.partyNameToCreate) : selectParty(selected)}
       menuPortalTarget={document.body} menuPosition="fixed" maxMenuHeight={240}
       styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }), control: base => ({ ...base, fontSize: 12, minHeight: 30 }), valueContainer: base => ({ ...base, padding: "0 6px" }), indicatorsContainer: base => ({ ...base, height: 28 }), option: base => ({ ...base, fontSize: 12, padding: "7px 10px" }) }}
     />

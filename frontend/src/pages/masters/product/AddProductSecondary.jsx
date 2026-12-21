@@ -4,6 +4,7 @@ import { useSelector } from "react-redux";
 import api from "../../../api/api";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import AddProductForm from "./AddProductsForm";
 import TitleDiv from "@/components/common/TitleDiv";
 import { useEffect, useState } from "react";
@@ -46,7 +47,9 @@ function AddProductSecondary() {
     (state) => state.secSelectedOrganization.secSelectedOrg
   );
   const navigate = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
+  const returnTo = location.state?.returnTo;
 
   const submitHandler = async (formData) => {
     try {
@@ -62,7 +65,14 @@ function AddProductSecondary() {
       queryClient.invalidateQueries({
         queryKey: ["dashboardCounts", orgId],
       });
-      navigate(-1,{ replace: true });
+
+      if (returnTo && res.data.result?._id) {
+        window.sessionStorage.setItem(
+          "desktopVoucherNewProduct",
+          JSON.stringify(res.data.result),
+        );
+      }
+      navigate(returnTo || -1, { replace: true });
     } catch (error) {
       toast.error(error.response.data.message);
       console.log(error);
@@ -76,7 +86,7 @@ function AddProductSecondary() {
 
   const customNavigate = () => {
     localStorage.removeItem("tempProductData");
-    navigate(-1);
+    navigate(returnTo || -1);
   };
 
   return (

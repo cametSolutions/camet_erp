@@ -17,12 +17,16 @@
   .desktop-sales .sales-party-values label { display: block; font-size: 11px; margin-bottom: 4px; }
   .desktop-sales .sales-party-values select { width: 100%; min-width: 0; height: 30px; border: 1px solid #cbd5e1; border-radius: 3px; background: white; padding: 4px 6px; font-size: 12px; }
   .desktop-sales .sales-product-entry { flex-shrink: 0; padding: 7px 10px; border-bottom: 1px solid #e2e8f0; }
-  .desktop-sales .sales-product-fields { display: grid; grid-template-columns: minmax(150px, 2fr) minmax(120px, 1.5fr) minmax(60px, .65fr) minmax(65px, .8fr) auto minmax(70px, .8fr) auto; gap: 8px; align-items: end; }
+  .desktop-sales .sales-product-fields { display: grid; grid-template-columns: minmax(180px, 2.7fr) minmax(110px, 1.25fr) minmax(56px, .5fr) minmax(60px, .7fr) auto minmax(65px, .7fr) auto; gap: 8px; align-items: end; }
   .desktop-sales .sales-product-fields > div { min-width: 0; }
+  .desktop-sales .sales-product-search-control { display: flex; gap: 6px; }
+  .desktop-sales .sales-product-search-control > div { flex: 1; min-width: 0; }
   .desktop-sales .sales-product-fields label { display: block; font-size: 11px; margin-bottom: 4px; }
   .desktop-sales .sales-product-fields > div > input, .desktop-sales .sales-product-fields select, .desktop-sales .sales-product-fields output { display: block; width: 100%; min-width: 0; height: 30px; border: 1px solid #cbd5e1; border-radius: 3px; padding: 4px 6px; font-size: 12px; }
   .desktop-sales .sales-product-fields output { background: #e3e8ef; overflow: hidden; }
   .desktop-sales .sales-product-add { display: flex; align-items: center; justify-content: center; gap: 4px; height: 30px; padding: 0 10px; background: #009c90; color: white; border-radius: 4px; }
+  .desktop-sales .sales-product-new { display: flex; align-items: center; justify-content: center; gap: 3px; height: 30px; padding: 0 8px; color: #2563eb; border: 1px solid #93c5fd; border-radius: 4px; background: #eff6ff; font-size: 12px; white-space: nowrap; }
+  .desktop-sales .sales-product-new:disabled { opacity: .5; cursor: not-allowed; }
   .desktop-sales .sales-product-hint { color: #64748b; font-size: 11px; margin-top: 5px; }
   .desktop-sales .sales-product-hint button { color: #2563eb; margin-left: 8px; }
   .desktop-sales .sales-options { position: relative; }
