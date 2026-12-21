@@ -4,7 +4,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { useDispatch, useSelector } from "react-redux";
 import Select from "react-select";
 import { Plus } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import api from "../../../api/api";
 import { addItem, resetPaymentSplit } from "../../../../slices/voucherSlices/commonVoucherSlice";
 import { addDesktopStockRow, priceLevelRate, desktopTaxInclusive, matchingSaleRateItem } from "./desktopSaleItemState";
@@ -12,6 +12,7 @@ import { addDesktopStockRow, priceLevelRate, desktopTaxInclusive, matchingSaleRa
 export default function DesktopProductEntry({ locked }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const searchRef = useRef(null);
   const company = useSelector(state => state.secSelectedOrganization.secSelectedOrg);
   const { party, items, selectedPriceLevel, priceLevels, voucherType } = useSelector(state => state.commonVoucherSlice);
@@ -66,6 +67,27 @@ export default function DesktopProductEntry({ locked }) {
       window.sessionStorage.removeItem("desktopPurchasePendingBatch");
     }
   }, []);
+  useEffect(() => {
+    const pending = window.sessionStorage.getItem("desktopVoucherNewProduct");
+    if (!pending) return;
+
+    try {
+      const newProduct = JSON.parse(pending);
+      if (!newProduct?._id || String(newProduct.cmp_id) !== String(company._id)) {
+        return;
+      }
+
+      setProduct(newProduct);
+      setStockIndex(newProduct.GodownList?.length === 1 ? "0" : "");
+      setQuantity("1");
+      setError("");
+      setTimeout(() => document.getElementById("desktop-stock-row")?.focus(), 0);
+    } catch {
+      // An invalid saved product should not block voucher entry.
+    } finally {
+      window.sessionStorage.removeItem("desktopVoucherNewProduct");
+    }
+  }, [company._id]);
   const { data, isFetching, isError, fetchNextPage, hasNextPage, refetch } = useInfiniteQuery({
     queryKey: ["desktop-sale-products", company._id, voucherType, search],
     initialPageParam: 1,
@@ -107,20 +129,27 @@ export default function DesktopProductEntry({ locked }) {
     setProduct(null); setStockIndex(""); setQuantity("1"); setError("");
     searchRef.current?.focus();
   };
+  const openProductCreation = () => {
+    navigate("/sUsers/addProduct", {
+      state: {
+        returnTo: `${location.pathname}${location.search}`,
+      },
+    });
+  };
   return <form className="sales-product-entry" onSubmit={submit}>
     <div className="sales-product-fields">
       <div className="sales-product-search"><label htmlFor="desktop-sale-product">Code / Product</label>
-        <Select ref={searchRef} inputId="desktop-sale-product" instanceId="desktop-sale-product" value={product}
+        <div className="sales-product-search-control"><Select ref={searchRef} inputId="desktop-sale-product" instanceId="desktop-sale-product" value={product}
           options={productOptions} filterOption={null} isClearable isDisabled={disabled}
           getOptionLabel={item => `${item.product_code || ""} ${item.product_name}`.trim()}
           getOptionValue={item => item._id} placeholder="Search code or name…"
           onInputChange={setInput} isLoading={isFetching || input !== search}
-          onChange={value => { if (value?._id === "__add_product__") { navigate("/sUsers/addProduct"); return; } setProduct(value); setStockIndex(value?.GodownList?.length === 1 ? "0" : ""); setError(""); focusNext("desktop-stock-row"); }}
+          onChange={value => { if (value?._id === "__add_product__") { openProductCreation(); return; } setProduct(value); setStockIndex(value?.GodownList?.length === 1 ? "0" : ""); setError(""); focusNext("desktop-stock-row"); }}
           onMenuScrollToBottom={() => { if (hasNextPage && !isFetching) fetchNextPage(); }}
           noOptionsMessage={() => isError ? "Unable to load products" : "No products found"}
           menuPortalTarget={document.body} menuPosition="fixed" maxMenuHeight={230}
           styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }), control: base => ({ ...base, minHeight: 30, fontSize: 12 }), valueContainer: base => ({ ...base, padding: "0 6px" }), indicatorsContainer: base => ({ ...base, height: 28 }), option: (base, state) => ({ ...base, fontSize: 12, padding: "7px 10px", color: state.data?._id === "__add_product__" ? "#2563eb" : base.color, fontWeight: state.data?._id === "__add_product__" ? 600 : base.fontWeight }) }}
-        />
+        /><button type="button" className="sales-product-new" onClick={openProductCreation} disabled={locked} aria-label="Create a new product"><Plus size={15} />New</button></div>
       </div>
       <div className="sales-product-stock"><label htmlFor="desktop-stock-row">Godown / Batch</label><select id="desktop-stock-row" value={stockIndex} disabled={disabled || !product} required onChange={selectStockRow} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); focusNext("desktop-product-qty"); } }}>
         <option value="">Select godown</option>

@@ -121,6 +121,7 @@ export const addProduct = async (req, res) => {
     return res.status(200).json({
       success: true,
       message: "Product added successfully",
+      result: newProduct,
     });
   } catch (error) {
     console.error(error);
