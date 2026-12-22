@@ -574,7 +574,12 @@ console.log(permission)
 
     console.log(convertDataToCheckout);
     // Add room to selectedRooms
+    // Keep the complete room record when handing selections to Booking/Check-in.
+    // The destination needs pricing and tax fields as well as the room id; passing
+    // only this small summary meant it had to rediscover every selected room from
+    // its paginated availability request.
     const newObject = {
+      ...room,
       roomId: room._id,
       roomName: room.roomName,
       status: room.status,

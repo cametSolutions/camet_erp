@@ -133,6 +133,7 @@ function AvailableRooms({
   const [showHistory, setShowHistory] = useState(false);
   const [selectedRoomForHistory, setSelectedRoomForHistory] = useState(null);
   const [roomDeletedCompletely, setRoomDeletedCompletely] = useState(false);
+  const initializedDashboardRoomIdsRef = useRef(new Set());
 
   const debounceTimerRef = useRef(null);
   const dropdownRef = useRef(null);
@@ -196,12 +197,37 @@ function AvailableRooms({
           handleSelect(specificRoom);
         }
       } else if (roomFromDashboard?.length > 0 && !roomDeletedCompletely) {
-        console.log(roomFromDashboard);
-        console.log(roomFromDashboard);
-        roomFromDashboard.map((room) => {
-          let specificRoom = rooms.find((roomId) => roomId._id === room.roomId);
-          console.log(specificRoom);
-          handleSelect(specificRoom);
+        // Dashboard selections may not be in the first page of the availability
+        // response. Prefer the complete room data passed by the dashboard and use
+        // the fetched room only as a fallback. Initialise each id once so form
+        // updates while the async tax calculation runs cannot remove other rooms.
+        roomFromDashboard.forEach((dashboardRoom) => {
+          const dashboardRoomId = String(
+            dashboardRoom?.roomId?._id ||
+              dashboardRoom?.roomId ||
+              dashboardRoom?._id ||
+              "",
+          );
+
+          if (
+            !dashboardRoomId ||
+            initializedDashboardRoomIdsRef.current.has(dashboardRoomId)
+          ) {
+            return;
+          }
+
+          const fetchedRoom = rooms.find(
+            (availableRoom) => String(availableRoom._id) === dashboardRoomId,
+          );
+          const roomToSelect = fetchedRoom || dashboardRoom;
+
+          // A legacy navigation can contain only an id/name summary. Wait until
+          // its matching availability record is present instead of selecting an
+          // incomplete room.
+          if (!roomToSelect?._id || !roomToSelect?.priceLevel) return;
+
+          initializedDashboardRoomIdsRef.current.add(dashboardRoomId);
+          handleSelect(roomToSelect);
         });
       }
     };
@@ -214,6 +240,8 @@ function AvailableRooms({
     isTariffRateChange,
     roomIdToUpdate,
     selectedRoomId,
+    roomFromDashboard,
+    roomDeletedCompletely,
   ]);
 
   useEffect(() => {
