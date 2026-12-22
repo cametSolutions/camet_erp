@@ -1,3 +1,7 @@
+import { reconcileProductHsn } from '../utils/productHsn.js';
+import { validateProductReferences } from '../utils/productCompany.js';
+import { mergeProductPriceLevels, productPriceFilter, pickDefined } from '../utils/productPricing.js';
+import { priceLevelTypeFilter, validatePriceLevelType } from "../utils/priceLevelType.js";
 import TallyData from "../models/TallyData.js";
 import BankDetailsModel from "../models/bankModel.js";
 import CashModel from "../models/cashModel.js";
@@ -635,6 +639,10 @@ export const saveProductsFromTally = async (req, res) => {
 
     const cmp_id = validProducts[0].cmp_id;
     const Primary_user_id = validProducts[0].Primary_user_id;
+    if (validProducts.some((row) => String(row.cmp_id) !== String(cmp_id) || String(row.Primary_user_id) !== String(Primary_user_id))) {
+      return res.status(400).json({ message: 'Product batch must belong to one company and owner' });
+    }
+
 
     getApiLogs(cmp_id, "Product Data(base)");
 
@@ -735,14 +743,28 @@ export const saveProductsFromTally = async (req, res) => {
       ];
 
       const existingProduct = existingProductMap[product.product_master_id];
+      await reconcileProductHsn(enhancedProduct, { cmp_id, Primary_user_id }, existingProduct, { tally: true });
 
       if (existingProduct) {
+        // Base imports must not reset stock or fields absent from the payload.
+        delete enhancedProduct.GodownList;
+        if (product.GodownList !== undefined) enhancedProduct.GodownList = product.GodownList;
+        for (const [external, field] of [['brand_id', 'brand'], ['category_id', 'category'], ['subcategory_id', 'sub_category']]) {
+          if (product[external] === undefined && product[field] === undefined) delete enhancedProduct[field];
+          else if (product[field] !== undefined && product[external] === undefined) enhancedProduct[field] = product[field];
+        }
+        if (product.Priceleveles !== undefined) enhancedProduct.Priceleveles = mergeProductPriceLevels(existingProduct.Priceleveles, product.Priceleveles);
+        await validateProductReferences(enhancedProduct, { cmp_id, Primary_user_id });
         operations.push({
           type: "update",
           product: enhancedProduct,
           id: existingProduct._id,
+          existing: existingProduct,
         });
       } else {
+        enhancedProduct.unit_conversion ??= 1;
+        if (product.Priceleveles !== undefined) enhancedProduct.Priceleveles = mergeProductPriceLevels([], product.Priceleveles);
+        await validateProductReferences(enhancedProduct, { cmp_id, Primary_user_id });
         operations.push({
           type: "create",
           product: enhancedProduct,
@@ -761,12 +783,15 @@ export const saveProductsFromTally = async (req, res) => {
         if (op.type === "update") {
           batchPromises.push(
             productModel
-              .findByIdAndUpdate(op.id, op.product, { new: true })
-              .then((result) => ({
-                success: true,
-                result,
-                operation: "updated",
-              }))
+              .findOneAndUpdate(
+                productPriceFilter({ _id: op.id, cmp_id, Primary_user_id }, op.existing, op.product.Priceleveles !== undefined),
+                { $set: pickDefined(op.product, Object.keys(productModel.schema.paths).filter((key) => !['_id', '__v', 'cmp_id', 'Primary_user_id'].includes(key))), ...(op.product.Priceleveles !== undefined && { $inc: { __v: 1 } }) },
+                { new: true, runValidators: true },
+              )
+              .then((result) => {
+                if (!result) throw new Error('Product prices changed. Retry the import.');
+                return { success: true, result, operation: 'updated' };
+              })
               .catch((error) => ({
                 success: false,
                 error: error.message,
@@ -828,7 +853,7 @@ export const saveProductsFromTally = async (req, res) => {
     });
   } catch (error) {
     console.error("Error:", error);
-    res.status(500).json({
+    res.status(error.status || (['ValidationError', 'CastError'].includes(error.name) ? 400 : 500)).json({
       error: "Internal server error",
       message: error.message,
     });
@@ -1180,6 +1205,10 @@ export const updatePriceLevels = async (req, res) => {
     }
 
     const { cmp_id, Primary_user_id } = pricelevels[0];
+    if (pricelevels.some((row) => String(row.cmp_id) !== String(cmp_id) || String(row.Primary_user_id) !== String(Primary_user_id))) {
+      return res.status(400).json({ success: false, message: 'Price batch must belong to one company and owner' });
+    }
+
 
     if (!cmp_id || !Primary_user_id) {
       return res.status(400).json({
@@ -1203,6 +1232,7 @@ export const updatePriceLevels = async (req, res) => {
 
     // Fetch price levels by name
     const priceLevelDocs = await PriceLevel.find({
+      ...priceLevelTypeFilter(),
       pricelevel: { $in: priceLevelNames },
       cmp_id: cmpObjectId,
       Primary_user_id: userObjectId,
@@ -1260,9 +1290,7 @@ export const updatePriceLevels = async (req, res) => {
       // Add price level entry
       productsToUpdate[productId].priceLevels.push({
         pricelevel: priceLevelMap[priceLevelName],
-        pricerate: parseFloat(item.pricerate) || 0,
-        priceDisc: parseFloat(item.priceDisc) || 0,
-        ...(item.applicabledt && { applicabledt: item.applicabledt }),
+        ...pickDefined(item, ['pricerate', 'priceDisc', 'applicabledt', 'unitPrices']),
       });
     });
 
@@ -1276,26 +1304,25 @@ export const updatePriceLevels = async (req, res) => {
       });
     }
 
-    // Build bulk operations
-    const bulkOps = Object.entries(productsToUpdate).map(
-      ([productId, data]) => ({
-        updateOne: {
-          filter: {
-            product_master_id: productId,
-            cmp_id: cmpObjectId,
-            Primary_user_id: userObjectId,
-          },
-          update: {
-            $set: {
-              Priceleveles: data.priceLevels,
-            },
-          },
-        },
-      }),
-    );
-
-    // Execute bulk write
-    const result = await productModel.bulkWrite(bulkOps, { ordered: false });
+    // Merge each product in its own company scope. Version checks prevent lost
+    // updates and document validation also covers unit-wise-only price levels.
+    let modifiedCount = 0;
+    const conflicts = [];
+    for (const [productId, data] of Object.entries(productsToUpdate)) {
+      const scope = { product_master_id: productId, cmp_id: cmpObjectId, Primary_user_id: userObjectId };
+      const existing = await productModel.findOne(scope);
+      if (!existing) continue;
+      const Priceleveles = mergeProductPriceLevels(existing.Priceleveles, data.priceLevels);
+      const updated = await productModel.findOneAndUpdate(
+        productPriceFilter(scope, existing, true),
+        { $set: { Priceleveles }, $inc: { __v: 1 } },
+        { new: true, runValidators: true },
+      );
+      if (updated) modifiedCount++;
+      else conflicts.push(productId);
+    }
+    if (conflicts.length) return res.status(409).json({ success: false, message: 'Product prices changed. Retry conflicting products.', conflicts, modifiedCount });
+    const result = { modifiedCount };
 
     // Prepare summary (limited to first 50)
     const modificationSummary = Object.entries(productsToUpdate).map(
@@ -1325,7 +1352,7 @@ export const updatePriceLevels = async (req, res) => {
     console.error("Error in updatePriceLevels:", error);
 
     const status =
-      error.name === "ValidationError"
+      (error.status === 400 || ["ValidationError", "CastError"].includes(error.name))
         ? 400
         : error.name === "MongoError" || error.name === "MongoServerError"
           ? 503
@@ -2222,6 +2249,7 @@ export const addSubDetails = async (req, res) => {
 
         // For price levels, check if item exists by ID (if provided) or by name
         if (isPriceLevel) {
+          if (Object.hasOwn(item, "priceLevelType")) validatePriceLevelType(item.priceLevelType);
           if (item[idField]) {
             // If ID is provided, check by ID first
             existingItem = await Model.findOne({
