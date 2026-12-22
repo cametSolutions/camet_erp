@@ -1,3 +1,4 @@
+import { priceLevelTypeFilter } from "../utils/priceLevelType.js";
 import PrimaryUser from "../models/primaryUserModel.js";
 import Organization from "../models/OragnizationModel.js";
 import SecondaryUser from "../models/secondaryUserModel.js";
@@ -524,6 +525,7 @@ export const fetchGodownsAndPriceLevels = async (req, res) => {
     const [priceLevelsResult, godownsResult, subGroupsResult] =
       await Promise.all([
         PriceLevel.find({
+          ...priceLevelTypeFilter(),
           cmp_id: cmp_idObj,
           Primary_user_id: primaryUserIdObj,
         }),

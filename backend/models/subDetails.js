@@ -20,6 +20,7 @@ const brandSchema = new mongoose.Schema({
 
 const categorySchema = new mongoose.Schema({
   category: { type: String, required: true },
+  image_key: { type: String, default: null },
   under:{type:String},
   category_id: { type: String, required: true, index: true }, // Add index: true here
   under: { type: String},
@@ -69,6 +70,13 @@ const godownScheme = new mongoose.Schema({
 });
 
 const priceLevelSchema = new mongoose.Schema({
+  priceLevelType: { type: String, enum: ["general", "bar", "restaurant"], default: "general" },
+  happyHour: {
+    enabled: { type: Boolean, default: false },
+    startTime: String,
+    endTime: String,
+    daysOfWeek: [Number],
+  },
   pricelevel: { type: String, required: true },
   // pricelevel_id: { type: String }, // Add index: true here
   cmp_id: {
