@@ -1,3 +1,4 @@
+import { authProductMaster } from '../middlewares/authProductMaster.js';
 import { authTableMaster } from "../middlewares/authTableMaster.js";
 import { createSalesTransaction } from "../controllers/salesTransactionController.js";
 import { getPartyPurchases } from "../controllers/partyPurchasesController.js";
@@ -128,7 +129,7 @@ router.get('/fetchBanks/:cmp_id', authSecondary, secondaryIsBlocked, companyAuth
 router.get('/PartyList/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, PartyList)
 router.get('/singlecheckoutpartylist/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, checkoutPartyList)
 router.post('/addParty', authSecondary, secondaryIsBlocked, addParty)
-router.get('/getProducts/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, getProducts)
+router.get('/getProducts/:cmp_id', authProductMaster, secondaryIsBlocked, companyAuthentication, getProducts)
 router.get('/getAllProductsForExcel/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, getAllProductsForExcel)
 router.get('/stockregisterSummary/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, getstockDetails)
 router.post('/createSaleOrder', authSecondary, secondaryIsBlocked, createInvoice)
@@ -141,10 +142,10 @@ router.get('/fetchHsn/:cmp_id', companyAuthentication, fetchHsn)
 router.post('/addDataToOrg/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, addDataToOrg)
 router.post('/editDataInOrg/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, editDataInOrg)
 router.post('/deleteDataInOrg/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, deleteDataInOrg)
-router.post('/addProduct', authSecondary, secondaryIsBlocked, addProduct)
-router.get('/productDetails/:id', authSecondary, secondaryIsBlocked, productDetails)
-router.post('/editProduct/:id', authSecondary, secondaryIsBlocked, editProduct)
-router.delete('/deleteProduct/:id', authSecondary, secondaryIsBlocked, deleteProduct)
+router.post('/addProduct', authProductMaster, secondaryIsBlocked, addProduct)
+router.get('/productDetails/:id', authProductMaster, secondaryIsBlocked, productDetails)
+router.post('/editProduct/:id', authProductMaster, secondaryIsBlocked, editProduct)
+router.delete('/deleteProduct/:id', authProductMaster, secondaryIsBlocked, deleteProduct)
 router.post('/saveOrderNumber/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, saveOrderNumber)
 router.get('/getSaleOrderDetails/:id', authSecondary, secondaryIsBlocked, getInvoiceDetails)
 router.post('/editSaleOrder/:id', authSecondary, secondaryIsBlocked, editInvoice)

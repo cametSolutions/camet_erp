@@ -1,3 +1,4 @@
+import { priceLevelTypeFilter } from "../utils/priceLevelType.js";
 import SecondaryUser from "../models/secondaryUserModel.js";
 import generateSecToken from "../utils/generateSecondaryToken.js";
 import TallyData from "../models/TallyData.js";
@@ -746,7 +747,7 @@ export const fetchFilters = async (req, res) => {
   const cmp_id = req.params.cmp_id;
   try {
     const getFilters = async (model, field) => {
-      const filters = await model.find({ cmp_id: cmp_id });
+      const filters = await model.find({ cmp_id: cmp_id, ...(model === PriceLevel ? priceLevelTypeFilter() : {}) });
       return filters.map((item) => ({
         _id: item._id,
         name: item[field],
@@ -964,9 +965,14 @@ export const fetchAdditionalDetails = async (req, res) => {
       priceLevels = [...priceLevelsResult[0].pricelevels];
     }
 
-    // Sort price levels alphabetically (case-insensitive)
+    // Product snapshots and user allocations may still reference module levels.
+    const generalLevels = await PriceLevel.find({ cmp_id, Primary_user_id, ...priceLevelTypeFilter() }).select("_id pricelevel");
+    const allowedLevels = new Set(generalLevels.flatMap((level) => [String(level._id), level.pricelevel]));
+    priceLevels = priceLevels.filter((level) => allowedLevels.has(String(level)));
+
+    // Preserve the existing response values while sorting both names and IDs.
     const sortedPriceLevels = priceLevels.sort((a, b) =>
-      a.toLowerCase().localeCompare(b.toLowerCase())
+      String(a).toLowerCase().localeCompare(String(b).toLowerCase())
     );
 
     // Send the aggregated results back to the client
@@ -1342,7 +1348,7 @@ export const getAllSubDetails = async (req, res) => {
         Godown.find({ cmp_id, Primary_user_id }).select(
           "_id godown defaultGodown"
         ),
-        PriceLevel.find({ cmp_id, Primary_user_id }).select("_id pricelevel"),
+        PriceLevel.find({ cmp_id, Primary_user_id, ...priceLevelTypeFilter() }).select("_id pricelevel"),
       ]);
 
     const result = {
@@ -1398,7 +1404,7 @@ export const getAllSubDetailsBasedUnder = async (req, res) => {
         Godown.find({ cmp_id, Primary_user_id,under:under }).select(
           "_id godown defaultGodown"
         ),
-        PriceLevel.find({ cmp_id, Primary_user_id }).select("_id pricelevel"),
+        PriceLevel.find({ cmp_id, Primary_user_id, ...priceLevelTypeFilter(under === "bar" || under === "restaurant" ? under : "general") }).select("_id pricelevel"),
       ]);
 
     const result = {

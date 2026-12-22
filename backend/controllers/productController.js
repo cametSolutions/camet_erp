@@ -1,3 +1,9 @@
+import { reconcileProductHsn } from '../utils/productHsn.js';
+import { barProductType, barProductValues, productHasStock, productHasReferences } from '../utils/barProductMaster.js';
+import { productCompanyScope, validateProductReferences } from '../utils/productCompany.js';
+import { mergeProductPriceLevels, reconcileProductPriceLevels, productEnhancementFields, pickDefined, productPriceFilter } from '../utils/productPricing.js';
+import { priceLevelTypeFilter, validatePriceLevelType } from "../utils/priceLevelType.js";
+import { normalizeHappyHour } from "../utils/happyHour.js";
 import mongoose from "mongoose";
 import productModel from "../models/productModel.js";
 import SecondaryUser from "../models/secondaryUserModel.js";
@@ -21,260 +27,87 @@ import {
   sendProductResponse,
 } from "../helpers/productHelper.js";
 
-// @desc adding new Product
-// route POst/api/pUsers/addProduct
-
+// Existing Product APIs accept sparse patches. Pricing merges by level and unit identity.
+const productFields = [
+  'product_name', 'product_code', 'itemCode', 'product_image', 'balance_stock',
+  'brand', 'category', 'sub_category', 'batchEnabled', 'gdnEnabled',
+  'unit', 'alt_unit', 'unit_conversion', 'alt_unit_conversion', 'unitConversions', 'isBeverage',
+  'hsn_id', 'hsn_code', 'purchase_price', 'purchase_cost', 'item_mrp', 'GodownList',
+  'cgst', 'sgst', 'igst', 'cess', 'addl_cess', 'state_cess', ...productEnhancementFields,
+];
+const productError = (res, error) => res.status(error.code === 11000 ? 409 : error.status || (['ValidationError', 'CastError'].includes(error.name) ? 400 : 500)).json({ success: false, message: error.code === 11000 ? 'A product with these identifiers already exists.' : error.message });
+const exactName = (value) => new RegExp(`^${String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
+async function productDuplicate(scope, values, id) {
+  for (const field of ['product_name', 'product_code']) {
+    if (values[field] && await productModel.findOne({ ...scope, ...(id && { _id: { $ne: id } }), [field]: { $regex: exactName(values[field]) } })) {
+      throw Object.assign(new Error(`Product with this ${field === 'product_name' ? 'name' : 'product code'} already exists for this company.`), { status: 400 });
+    }
+  }
+}
 export const addProduct = async (req, res) => {
   try {
-    const {
-      body: {
-        cmp_id,
-        product_name,
-        product_code,
-        balance_stock,
-        brand,
-        category,
-        batchEnabled,
-        gdnEnabled,
-        sub_category,
-        unit,
-        alt_unit,
-        unit_conversion,
-        alt_unit_conversion,
-        hsn_code,
-        cgst,
-        sgst,
-        igst,
-        cess,
-        addl_cess,
-        purchase_price,
-        item_mrp,
-        purchase_cost,
-        Priceleveles,
-        GodownList,
-      },
-    } = req;
-
-    // Check for existing product by name and cmp_id
-    const existingProductByName = await productModel.findOne({
-      product_name: { $regex: new RegExp(`^${product_name}$`, "i") },
-      cmp_id,
-    });
-
-    if (existingProductByName) {
-      return res.status(400).json({
-        success: false,
-        message: "Product with this name already exists for this company.",
-      });
-    }
-
-    // Check for existing product by code and cmp_id
-    if (product_code) {
-      const existingProductByCode = await productModel.findOne({
-        product_code: { $regex: new RegExp(`^${product_code}$`, "i") },
-        cmp_id,
-      });
-
-      if (existingProductByCode) {
-        return res.status(400).json({
-          success: false,
-          message:
-            "Product with this product code already exists for this company.",
-        });
+    const scope = await productCompanyScope(req);
+    const values = req.barProductAccess ? await barProductValues(req, scope) : pickDefined(req.body, productFields);
+    await reconcileProductHsn(values, scope, undefined, { required: !!req.barProductAccess });
+    values.unit_conversion ??= 1;
+    if (req.body.Priceleveles !== undefined) values.Priceleveles = mergeProductPriceLevels([], req.body.Priceleveles);
+    await validateProductReferences(values, scope);
+    await productDuplicate(scope, values);
+    const data = await productModel.create({ ...values, ...scope });
+    return res.status(200).json({ success: true, data, message: 'Product added successfully' });
+  } catch (error) { return productError(res, error); }
+};
+export const editProduct = async (req, res) => {
+  try {
+    const scope = await productCompanyScope(req);
+    const filter = { ...scope, _id: req.params.id, ...(req.barProductAccess && { productType: barProductType(req) }) };
+    const existing = await productModel.findOne(filter);
+    if (!existing) return res.status(404).json({ success: false, message: 'Product not found' });
+    const values = req.barProductAccess ? await barProductValues(req, scope, existing) : pickDefined(req.body, productFields);
+    await reconcileProductHsn(values, scope, existing, { required: !!req.barProductAccess });
+    await validateProductReferences({ ...values, Priceleveles: req.body.Priceleveles }, scope);
+    if (req.body.Priceleveles !== undefined) values.Priceleveles = await reconcileProductPriceLevels(existing.Priceleveles, req.body.Priceleveles, scope, { mode: req.body.priceLevelsMode });
+    await productDuplicate(scope, values, req.params.id);
+    if (req.barProductAccess) {
+      if (req.body.expectedVersion !== (existing.__v ?? null)) return res.status(409).json({ message: 'Product changed. Reload and try again.' });
+      filter.__v = existing.__v === undefined ? { $exists: false } : existing.__v;
+      if (['unit', 'alt_unit', 'additional_unit', 'alt_unit_conversion', 'additional_unit_conversion'].some((key) => key in values && values[key] !== existing[key])) {
+        filter.balance_stock = { $in: [0, null] };
+        filter.GodownList = { $not: { $elemMatch: { balance_stock: { $nin: [0, null] } } } };
       }
     }
-
-    // Prepare data to save
-    const dataToSave = {
-      cmp_id,
-
-      product_name,
-      Primary_user_id: req.pUserId || req.owner,
-      product_code,
-      balance_stock,
-      brand,
-      category,
-      sub_category,
-      batchEnabled,
-      gdnEnabled,
-      unit,
-      alt_unit,
-      unit_conversion,
-      alt_unit_conversion,
-      hsn_code,
-      purchase_price,
-      purchase_cost,
-      item_mrp,
-      Priceleveles,
-      GodownList,
-      cgst,
-      sgst,
-      igst,
-      cess,
-      addl_cess,
-    };
-
-    // Save the product
-    const newProduct = await productModel.create(dataToSave);
-
-    // Return success response
-    return res.status(200).json({
-      success: true,
-      message: "Product added successfully",
-    });
-  } catch (error) {
-    console.error(error);
-
-    // Return error response
-    return res.status(500).json({
-      success: false,
-      message: "Internal server error, try again!",
-    });
-  }
+    const data = await productModel.findOneAndUpdate(productPriceFilter(filter, existing, values.Priceleveles !== undefined), { $set: values, ...((req.barProductAccess || values.Priceleveles !== undefined) && { $inc: { __v: 1 } }) }, { new: true, runValidators: true });
+    if (!data) return res.status(409).json({ success: false, message: req.barProductAccess ? 'Product changed. Reload and try again.' : 'Product prices changed. Reload and try again.' });
+    return res.status(200).json({ success: true, message: 'Product updated successfully', data });
+  } catch (error) { return productError(res, error); }
 };
-
-// @desc  edit product details
-// route get/api/pUsers/editProduct
-export const editProduct = async (req, res) => {
-  const productId = req.params.id;
-
-  try {
-    const {
-      body: {
-        cmp_id,
-        product_name,
-        product_code,
-        balance_stock,
-        brand,
-        category,
-        sub_category,
-        unit,
-        alt_unit,
-        unit_conversion,
-        alt_unit_conversion,
-        hsn_code,
-        cgst,
-        sgst,
-        igst,
-        cess,
-        addl_cess,
-        purchase_price,
-        item_mrp,
-        purchase_cost,
-        Priceleveles,
-        GodownList,
-        batchEnabled,
-        gdnEnabled,
-      },
-    } = req;
-
-    // Check for existing product by name and cmp_id
-    const existingProductByName = await productModel.findOne({
-      _id: { $ne: productId }, // Exclude the current product
-      cmp_id,
-      product_name: { $regex: new RegExp(`^${product_name}$`, "i") },
-    });
-
-    // Check for existing product by code and cmp_id
-    const existingProductByCode = await productModel.findOne({
-      _id: { $ne: productId }, // Exclude the current product
-      product_code: { $regex: new RegExp(`^${product_code}$`, "i") },
-      cmp_id,
-    });
-
-    if (existingProductByName) {
-      return res.status(400).json({
-        success: false,
-        message: "Product with this name already exists for this company.",
-      });
-    }
-
-    // Prepare data to save
-    const dataToSave = {
-      product_name,
-      Primary_user_id: req.pUserId || req.owner,
-      product_code,
-      balance_stock,
-      brand,
-      category,
-      sub_category,
-      unit,
-      alt_unit,
-      unit_conversion,
-      alt_unit_conversion,
-      hsn_code,
-      purchase_price,
-      purchase_cost,
-      item_mrp,
-      Priceleveles,
-      GodownList,
-      cgst,
-      sgst,
-      igst,
-      cess,
-      addl_cess,
-      batchEnabled,
-      gdnEnabled,
-    };
-
-    const updateProduct = await productModel.findOneAndUpdate(
-      { _id: productId },
-      dataToSave,
-      { new: true },
-    );
-    res.status(200).json({
-      success: true,
-      message: "Product updated successfully",
-      data: updateProduct,
-    });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ success: false, message: "Internal Server Error" });
-  }
-};
-
-// @desc  getting a single product detail for edit
-// route get/api/sUsers/productDetails
-
 export const productDetails = async (req, res) => {
-  const productId = req.params.id;
   try {
-    const productDetails = await productModel.findById(productId);
-    res.status(200).json({ success: true, data: productDetails });
-  } catch (error) {
-    console.error(error);
-    res
-      .status(500)
-      .json({ success: false, message: "Internal server error, try again!" });
-  }
+    const scope = await productCompanyScope(req);
+    const data = await productModel.findOne({ ...scope, _id: req.params.id, ...(req.barProductAccess && { productType: barProductType(req) }) });
+    if (!data) return res.status(404).json({ success: false, message: 'Product not found' });
+    return res.status(200).json({ success: true, data });
+  } catch (error) { return productError(res, error); }
 };
-
-// @desc delete product from  product list
-// route delete/api/pUsers/deleteProduct
-
 export const deleteProduct = async (req, res) => {
-  const productId = req.params.id;
-
   try {
-    const deletedProduct = await productModel.findByIdAndDelete(productId);
-    if (deletedProduct) {
-      return res.status(200).json({
-        success: true,
-        message: "Product deleted successfully",
-      });
-    } else {
-      return res.status(404).json({
-        success: false,
-        message: "Product not found",
-      });
+    const scope = await productCompanyScope(req);
+    const filter = { ...scope, _id: req.params.id, ...(req.barProductAccess && { productType: barProductType(req) }) };
+    if (req.barProductAccess) {
+      const existing = await productModel.findOne(filter);
+      if (!existing) return res.status(404).json({ success: false, message: 'Product not found' });
+      if (productHasStock(existing) || await productHasReferences(scope, existing._id)) return res.status(409).json({ success: false, message: 'This product has stock or is referenced by transactions or tickets and cannot be deleted.' });
+      // Stock writers do not always increment __v. Check the raw stock snapshot.
+      const raw = await productModel.collection.findOne({ _id: existing._id });
+      if (!raw || productHasStock(raw)) return res.status(409).json({ message: 'Stock changed. Reload and try again.' });
+      const removed = await productModel.collection.deleteOne({ _id: raw._id, cmp_id: raw.cmp_id, Primary_user_id: raw.Primary_user_id, productType: raw.productType, __v: raw.__v === undefined ? { $exists: false } : raw.__v, balance_stock: raw.balance_stock ?? { $exists: false }, GodownList: raw.GodownList ?? { $exists: false } });
+      if (!removed.deletedCount) return res.status(409).json({ message: 'Product changed. Reload and try again.' });
+      return res.status(200).json({ success: true, message: 'Product deleted successfully' });
     }
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({
-      success: false,
-      message: "Internal server error, try again!",
-    });
-  }
+    const data = await productModel.findOneAndDelete(filter);
+    if (!data) return res.status(404).json({ success: false, message: 'Product not found' });
+    return res.status(200).json({ success: true, message: 'Product deleted successfully' });
+  } catch (error) { return productError(res, error); }
 };
 
 /**
@@ -286,7 +119,7 @@ export const deleteProduct = async (req, res) => {
 export const addProductSubDetails = async (req, res) => {
   try {
     const subDetails = req.body;
-    const key = Object.keys(subDetails)[0];
+    const key = Object.hasOwn(subDetails, "pricelevel") ? "pricelevel" : Object.keys(subDetails)[0];
     const orgId = req.params.orgId;
 
     let Model;
@@ -402,7 +235,17 @@ export const addProductSubDetails = async (req, res) => {
         break;
       case "pricelevel":
         Model = PriceLevel;
+        let happyHour;
+        if (Object.hasOwn(subDetails, "happyHour")) {
+          const normalized = normalizeHappyHour(subDetails.happyHour);
+          if (Object.keys(normalized.errors).length) {
+            return res.status(400).json({ message: "Check the Happy Hour settings.", errors: normalized.errors });
+          }
+          happyHour = normalized.value;
+        }
         dataToSave = {
+          ...(happyHour && { happyHour }),
+          ...(Object.hasOwn(subDetails, "priceLevelType") && { priceLevelType: validatePriceLevelType(subDetails.priceLevelType) }),
           _id: generatedId,
           pricelevel: subDetails[key],
           // pricelevel_id: generatedId,
@@ -427,6 +270,7 @@ export const addProductSubDetails = async (req, res) => {
       .status(201)
       .json({ message: `${key} added successfully`, companyUpdate });
   } catch (error) {
+    if (error.code === "PRICE_LEVEL_VALIDATION") return res.status(400).json({ message: error.message, errors: error.errors });
     console.error("Error in addProductSubDetails:", error);
     res
       .status(500)
@@ -507,6 +351,7 @@ export const getProductSubDetails = async (req, res) => {
         break;
       case "pricelevel":
         data = await PriceLevel.find({
+          ...priceLevelTypeFilter(req.query.priceLevelType),
           cmp_id: orgId,
           Primary_user_id: Primary_user_id,
         });
@@ -520,6 +365,7 @@ export const getProductSubDetails = async (req, res) => {
       data: data,
     });
   } catch (error) {
+    if (error.code === "PRICE_LEVEL_VALIDATION") return res.status(400).json({ message: error.message, errors: error.errors });
     console.error("Error in getProductSubDetails:", error);
     res
       .status(500)
@@ -718,6 +564,18 @@ export const editProductSubDetails = async (req, res) => {
         updateFields.delivery = req.body.delivery;
       }
 
+      if (Object.hasOwn(req.body, "priceLevelType")) {
+        updateFields.priceLevelType = validatePriceLevelType(req.body.priceLevelType);
+      }
+      if (Object.hasOwn(req.body, "happyHour")) {
+        const normalized = normalizeHappyHour(req.body.happyHour, existingItem.toObject().happyHour);
+        if (Object.keys(normalized.errors).length) {
+          return res.status(400).json({ message: "Check the Happy Hour settings.", errors: normalized.errors });
+        }
+        // Omitted Happy Hour fields are preserved for existing ERP clients.
+        updateFields.happyHour = normalized.value;
+      }
+
       console.log("PriceLevel update fields:", updateFields);
 
       result = await Model.updateOne(queryConditions, updateFields);
@@ -748,6 +606,7 @@ export const editProductSubDetails = async (req, res) => {
       });
     }
   } catch (error) {
+    if (error.code === "PRICE_LEVEL_VALIDATION") return res.status(400).json({ message: error.message, errors: error.errors });
     console.error("Error in editProductSubDetails:", error);
     res.status(500).json({
       message: "An error occurred while updating the sub-detail",
@@ -762,6 +621,27 @@ export const editProductSubDetails = async (req, res) => {
  */
 export const getProducts = async (req, res) => {
   try {
+    await productCompanyScope(req);
+    if (req.barProductAccess || req.query.productType !== undefined) {
+      const scope = await productCompanyScope(req);
+      const filter = { ...scope, productType: barProductType(req) };
+      if (req.query.category) {
+        if (!mongoose.isObjectIdOrHexString(req.query.category)) return res.status(400).json({ message: 'Invalid category filter.' });
+        filter.category = req.query.category;
+      }
+      if (typeof req.query.search === 'string' && req.query.search.trim()) {
+        const regex = exactName(req.query.search.trim()).source.slice(1, -1);
+        filter.$or = [{ product_name: { $regex: regex, $options: 'i' } }, { itemCode: { $regex: regex, $options: 'i' } }];
+      }
+      const page = Math.max(1, Number.parseInt(req.query.page) || 1);
+      if (!Number.isSafeInteger(page) || page > 1000000) return res.status(400).json({ message: 'Invalid page.' });
+      const limit = 20;
+      const [products, totalProducts] = await Promise.all([
+        productModel.find(filter).sort({ product_name: 1, _id: 1 }).skip((page - 1) * limit).limit(limit).lean(),
+        productModel.countDocuments(filter),
+      ]);
+      return res.json({ success: true, products, totalProducts, page, pageSize: limit });
+    }
     // Extract and validate request parameters
     const params = extractRequestParams(req);
 
@@ -829,15 +709,16 @@ export const getProducts = async (req, res) => {
     return sendProductResponse(res, transformedProducts, totalProducts, params);
   } catch (error) {
     console.error("Error in getProducts:", error);
-    return res.status(500).json({
+    return res.status(error.status || 500).json({
       success: false,
-      message: "Internal server error, try again!",
+      message: error.message,
     });
   }
 };
 
 export const getAllProductsForExcel = async (req, res) => {
   try {
+    await productCompanyScope(req);
     const { cmp_id } = req.params;
     const { search } = req.query;
 
