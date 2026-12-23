@@ -494,3 +494,33 @@ test('Excel preserves references for unchanged HSN codes and clears them when th
     assert.equal(actual.hsn_id == null ? null : String(actual.hsn_id), code === '1234' ? String(hsn._id) : null);
   }
 });
+
+test('shared unit-price validation accepts clears and rejects blank units, negative or nonfinite prices', async () => {
+  const create = (patch) => new Product({ product_name: 'Test', cmp_id: company, Primary_user_id: owner, unit: 'MLT', Priceleveles: [{ pricerate: 100, unitPrices: [{ unit: 'MLT', quantity: 30, pricerate: 10, ...patch }] }] });
+  for (const patch of [{ pricerate: null }, { pricerate: 0, happyHourRate: 0 }, { unit: 'BTL', quantity: 0.5 }]) await create(patch).validate();
+  for (const patch of [{ unit: ' ' }, { quantity: -0.5 }, { quantity: Infinity }, { pricerate: -1 }, { pricerate: Infinity }, { happyHourRate: -1 }, { happyHourRate: Infinity }]) await assert.rejects(create(patch).validate());
+});
+
+test('ERP, restaurant and Tally legacy edits preserve Bar unit prices including explicit clears', async () => {
+  const row = await seed();
+  await Product.collection.updateOne({ _id: row._id }, { $set: { 'Priceleveles.1.unitPrices.0.pricerate': null } });
+  const before = await stored(row);
+  const check = async () => {
+    const actual = await stored(row);
+    assert.deepEqual(actual.Priceleveles[1], before.Priceleveles[1]);
+    assert.deepEqual(actual.Priceleveles[0].unitPrices, before.Priceleveles[0].unitPrices);
+    await Product.hydrate(actual).validate();
+  };
+  const edited = response();
+  await editProduct(request({ Priceleveles: [{ pricelevel: String(general), pricerate: 105 }] }, { id: String(row._id) }), edited);
+  assert.equal(edited.code, 200, JSON.stringify(edited.data));
+  await check();
+  const restaurant = response();
+  await updateItem(request({ formData: { itemName: 'Updated' }, tableData: [{ pricelevel: String(general), pricerate: 110 }] }, { id: String(row._id) }), restaurant);
+  assert.equal(restaurant.code, 200, JSON.stringify(restaurant.data));
+  await check();
+  const tally = response();
+  await updatePriceLevels({ body: { data: { Priceleveles: [{ cmp_id: String(company), Primary_user_id: String(owner), product_master_id: 'P1', pricelevel: 'Standard', pricerate: 120 }] } } }, tally);
+  assert.equal(tally.code, 200, JSON.stringify(tally.data));
+  await check();
+});

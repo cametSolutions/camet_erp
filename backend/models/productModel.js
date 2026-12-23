@@ -106,10 +106,11 @@ const productSchema = new mongoose.Schema({
         required: function () { return !this.unitPrices?.length; },
       },
       unitPrices: [{
-        unit: { type: String, required: true },
+        unit: { type: String, required: true, validate: (value) => value.trim().length > 0 },
         quantity: { type: Number, required: true, validate: { validator: (value) => Number.isFinite(value) && value > 0, message: "Quantity must be positive" } },
-        pricerate: { type: Number, required: true, validate: Number.isFinite },
-        happyHourRate: { type: Number, default: null, validate: (value) => value === null || Number.isFinite(value) },
+        // Explicit null represents a cleared Bar price; omission still requires a rate.
+        pricerate: { type: Number, required: function () { return this.pricerate !== null; }, validate: (value) => value === null || (Number.isFinite(value) && value >= 0) },
+        happyHourRate: { type: Number, default: null, validate: (value) => value === null || (Number.isFinite(value) && value >= 0) },
       }],
       priceDisc: {
         type: Number,
