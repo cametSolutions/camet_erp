@@ -774,53 +774,23 @@ export const getRooms = async (req, res) => {
 
     // Get all rooms based on basic filters
     const { rooms, totalRooms } = await fetchRoomsFromDatabase(filter, params);
-    // Only care about checkOutDate in further logic
-    // Extract checkout only from params if given, else use today
-    let { arrivalDate, checkOutDate } = params;
-    let endDate;
-    if (checkOutDate) {
-      endDate = checkOutDate;
-    } else {
-      endDate = new Date();
-      endDate.setHours(23, 59, 59, 999);
-    }
+    const { arrivalDate, checkOutDate } = params;
 
-    const startDate = new Date(); // startDate is required for check date, but not for overlap logic
-
-    // Find rooms that are currently booked for the specified checkout date (ignore arrivalDate)
+    // Arrival is inclusive; checkout is exclusive so adjacent stays can share a room.
     const overlappingBookings = await Booking.find({
       cmp_id: req.params.cmp_id,
-      status: { $ne: "checkIn" },
-      //to check the date range for booking if already have a booking
-      arrivalDate: { $lte: checkOutDate },
-      checkOutDate: { $gte: arrivalDate },
+      status: { $nin: ["checkIn", "cancelled"] },
+      arrivalDate: { $lt: checkOutDate },
+      checkOutDate: { $gt: arrivalDate },
     });
     // console.log("overlappingbookings", overlappingBookings)
     const AllCheckIns = await CheckIn.find({
       cmp_id: req.params.cmp_id,
       status: { $nin: ["checkOut", "cancelled"] },
       isHold: false,
-      arrivalDate: { $lte: checkOutDate },
-      checkOutDate: { $gte: arrivalDate },
+      arrivalDate: { $lt: checkOutDate },
+      checkOutDate: { $gt: arrivalDate },
     }).select("selectedRooms checkOutDate arrivalDate roomDetails");
-
-    const overlappingCheckIns = AllCheckIns.filter((c) => {
-      const co = new Date(c.checkOutDate);
-      co.setDate(co.getDate() + 1); // add 1 day
-
-      // normalize both to YYYY-MM-DD
-      const checkoutPlusOne = co.toISOString().split("T")[0];
-
-      return checkoutPlusOne >= checkOutDate;
-    });
-
-    // Find rooms that are currently checked-in for the specified checkout date
-    // const overlappingCheckIns = await CheckIn.find({
-    //   cmp_id: req.params.cmp_id,
-    //   checkOutDate: { $gt: startDate },
-    //   checkOutDate: { $lt: endDate },
-    //    status: { $nin: ["CheckOut"] },
-    // }).select("roomDetails");
 
     // Collect all occupied room IDs
     const occupiedRoomId = new Set();
@@ -853,7 +823,6 @@ export const getRooms = async (req, res) => {
       }
     });
     // console.log("occupiedbookingid", occupiedRoomId)
-    // console.log("overlappingchekins", overlappingCheckIns)
 
     // Filter out occupied and non-saleable rooms
 
@@ -2351,7 +2320,7 @@ export const getAllRoomsWithStatusForDate = async (req, res) => {
       cmp_id,
       status: { $nin: ["checkIn", "cancelled"] }, // skip check-ins, only pre-arrival bookings
       arrivalDate: { $lte: selectedDate },
-      checkOutDate: { $gte: selectedDate },
+      checkOutDate: { $gt: selectedDate },
     }).select("selectedRooms");
 
     const AllCheckIns = await CheckIn.find({
@@ -2381,7 +2350,10 @@ export const getAllRoomsWithStatusForDate = async (req, res) => {
 
     // --- Mark each room's status
     const roomsWithStatus = allRooms.map((room) => {
-      let status = room?.status;
+      // Booking writes a persistent room status; derive it again for the selected day.
+      let status = ["booking", "booked"].includes(room?.status)
+        ? "vacant"
+        : room?.status;
       if (occupiedRoomIds.has(room._id.toString())) {
         status = "occupied";
       } else if (bookedRoomIds.has(room._id.toString())) {
@@ -2475,7 +2447,7 @@ export const getDateBasedRoomsWithStatus = async (req, res) => {
       cmp_id,
       status: { $nin: ["checkIn", "cancelled"] },
       arrivalDate: { $lte: selectedDate },
-      checkOutDate: { $gte: selectedDate },
+      checkOutDate: { $gt: selectedDate },
     });
 
     // 2. Fetch check-ins (status not 'checkOut')

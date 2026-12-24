@@ -83,6 +83,7 @@ function BookingPage() {
             isFor="saleOrder"
             roomId={roomId}
             rooms={rooms}
+            initialArrivalDate={location.state?.arrivalDate}
             submitLoader={submitLoader}
           />
         </div>
