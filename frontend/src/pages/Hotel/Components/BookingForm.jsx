@@ -47,6 +47,7 @@ function BookingForm({
   outStanding = [],
   roomId,
   rooms = [],
+  initialArrivalDate,
   isTariffRateChange,
   submitLoader,
   isShowGrc = false,
@@ -153,10 +154,8 @@ function BookingForm({
 
   const today = new Date();
   const isoDate = (d) => d.toISOString().split("T")[0];
-  const arrivalDateDefault = isoDate(today);
-  const checkOutDateObj = new Date(today);
-  checkOutDateObj.setDate(today.getDate() + 1);
-  const checkOutDateDefault = isoDate(checkOutDateObj);
+  const arrivalDateDefault = initialArrivalDate || isoDate(today);
+  const checkOutDateDefault = nextIsoDate(arrivalDateDefault);
   const currentDateDefault = isoDate(today);
 
   useEffect(() => {
@@ -172,9 +171,9 @@ function BookingForm({
     voucherNumber: voucherNumber,
     voucherId: "",
     arrivalDate: arrivalDateDefault,
-    arrivalTime: "",
+    arrivalTime: "02:00 PM",
     checkOutDate: checkOutDateDefault,
-    checkOutTime: "",
+    checkOutTime: "11:00 AM",
     currentDate: currentDateDefault,
     updatedDate: currentDateDefault,
     stayDays: 1,
@@ -381,7 +380,7 @@ function BookingForm({
       const checkout = new Date(value);
       console.log(checkout);
       if (formData.stayDays) {
-        checkout.setDate(checkout.getDate() + (Number(formData.stayDays) + 1));
+        checkout.setDate(checkout.getDate() + Number(formData.stayDays));
       } else {
         checkout.setDate(checkout.getDate() + 1);
       }
@@ -395,7 +394,7 @@ function BookingForm({
             room,
             value,
             checkout,
-            Number(formData.stayDays) + 1,
+            Number(formData.stayDays) || 1,
           );
 
           console.log(stayDay);
@@ -413,7 +412,7 @@ function BookingForm({
         ...prev,
         checkOutDate: formattedCheckout,
         arrivalDate: value,
-        stayDays: formData.stayDays ? Number(formData.stayDays + 1) : 1,
+        stayDays: Number(formData.stayDays) || 1,
         selectedRooms: updatedSelectedItems,
         updatedDate: currentDateDefault,
       }));
@@ -2477,7 +2476,7 @@ function BookingForm({
                             Arrival Time
                           </label>
                           <TimeSelector
-                            initialTime={editData?.arrivalTime}
+                            initialTime={editData?.arrivalTime || "02:00 PM"}
                             onTimeChange={handleArrivalTimeChange}
                           />
                         </div>
@@ -2502,7 +2501,7 @@ function BookingForm({
                             Check Out Time
                           </label>
                           <TimeSelector
-                            initialTime={editData?.checkOutTime}
+                            initialTime={editData?.checkOutTime || "11:00 AM"}
                             onTimeChange={handleCheckOutTimeChange}
                           />
                         </div>
@@ -2929,7 +2928,7 @@ function BookingForm({
                         Arrival Time
                       </label>
                       <TimeSelector
-                        initialTime={editData?.arrivalTime}
+                        initialTime={editData?.arrivalTime || "02:00 PM"}
                         onTimeChange={handleArrivalTimeChange}
                       />
                     </div>

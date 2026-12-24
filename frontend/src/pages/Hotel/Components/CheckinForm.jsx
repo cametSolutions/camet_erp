@@ -55,10 +55,10 @@ function CheckInForm({
     voucherNumber: voucherNumber,
     voucherId: "",
     arrivalDate: arrivalDate,
-    arrivalTime: "",
+    arrivalTime: "02:00 PM",
     checkOutDate: checkOutDate,
     selectedRoomPrice: "",
-    checkOutTime: "",
+    checkOutTime: "11:00 AM",
     stayDays: 1,
     bookingType: "offline",
     country: "",
@@ -90,9 +90,9 @@ function CheckInForm({
         detailedAddress: editData?.detailedAddress,
         mobileNumber: editData?.mobileNumber,
         arrivalDate: editData?.arrivalDate,
-        arrivalTime: editData?.arrivalTime,
+        arrivalTime: editData?.arrivalTime || prev.arrivalTime,
         checkOutDate: editData?.checkOutDate,
-        checkOutTime: editData?.checkOutTime,
+        checkOutTime: editData?.checkOutTime || prev.checkOutTime,
         stayDays: editData?.stayDays,
         bookingType: editData?.bookingType,
         selectedRooms: editData?.selectedRooms,
@@ -585,7 +585,7 @@ function CheckInForm({
                       Arrival Time
                     </label>
                     <TimeSelector
-                      initialTime={editData?.arrivalTime}
+                      initialTime={editData?.arrivalTime || "02:00 PM"}
                       onTimeChange={handleArrivalTimeChange}
                     />
                   </div>
@@ -610,7 +610,7 @@ function CheckInForm({
                       Check Out Time
                     </label>
                     <TimeSelector
-                      initialTime={editData?.checkOutTime}
+                      initialTime={editData?.checkOutTime || "11:00 AM"}
                       onTimeChange={handleCheckOutTimeChange}
                     />
                   </div>
