@@ -32,6 +32,8 @@ const VoucherSeriesSchema = new mongoose.Schema(
         "payment",
         "deliveryNote",
         "memoRandom",
+        "bot",
+        "laundryallocation",
       ],
     },
     series: [SeriesSchema],

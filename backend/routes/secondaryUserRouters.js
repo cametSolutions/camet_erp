@@ -69,7 +69,7 @@ import { addOrganizations, editOrg, getOrganizations } from '../controllers/orga
 import { addParty, addSubGroup, deleteParty, deleteSubGroup, editParty, editSubGroup, getSinglePartyDetails, getSubGroup, PartyList, checkoutPartyList } from '../controllers/partyController.js';
 import { addBankEntry, addCash, editBankEntry, editCash, findSourceBalance, findSourceDetails, findSourceTransactions, getBankEntryDetails, getCashDetails } from '../controllers/bankAndCashController.js';
 import { addAditionalCharge, deleteAdditionalCharge, EditAditionalCharge, fetchAdditionalCharges, fetchSingleAdditionalCharge } from '../controllers/additionalChargeContoller.js';
-import { createVoucherSeries, getSeriesByVoucher, deleteVoucherSeriesById, editVoucherSeriesById, makeTheSeriesAsCurrentlySelected, } from '../controllers/voucherSeriesController.js';
+import { requireVoucherMasterAccess, createVoucherSeries, getSeriesByVoucher, deleteVoucherSeriesById, editVoucherSeriesById, makeTheSeriesAsCurrentlySelected, } from '../controllers/voucherSeriesController.js';
 
 //hotel controller
 import {
@@ -341,11 +341,11 @@ router.get('/getPartyOpening/:cmp_id/:partyId', authSecondary, secondaryIsBlocke
 
 
 /// voucher series rotes
-router.get('/getSeriesByVoucher/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, getSeriesByVoucher)
-router.post('/createVoucherSeries/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, createVoucherSeries)
-router.delete('/deleteVoucherSeriesById/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, deleteVoucherSeriesById)
-router.put('/editVoucherSeriesById/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, editVoucherSeriesById)
-router.put('/makeTheSeriesAsCurrentlySelected/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, makeTheSeriesAsCurrentlySelected)
+router.get('/getSeriesByVoucher/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, requireVoucherMasterAccess, getSeriesByVoucher)
+router.post('/createVoucherSeries/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, requireVoucherMasterAccess, createVoucherSeries)
+router.delete('/deleteVoucherSeriesById/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, requireVoucherMasterAccess, deleteVoucherSeriesById)
+router.put('/editVoucherSeriesById/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, requireVoucherMasterAccess, editVoucherSeriesById)
+router.put('/makeTheSeriesAsCurrentlySelected/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, requireVoucherMasterAccess, makeTheSeriesAsCurrentlySelected)
 
 
 ///// warranty a cards

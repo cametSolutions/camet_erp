@@ -1,4 +1,4 @@
-export const priceLevelTypes = ['general', 'bar', 'restaurant']
+export const priceLevelTypes = ['general', 'bar', 'restaurant', 'bar_and_restaurant']
 
 export function validatePriceLevelType(value) {
   if (!priceLevelTypes.includes(value)) {
@@ -16,4 +16,11 @@ export function priceLevelTypeFilter(value = 'general') {
   return value === 'general'
     ? { $or: [{ priceLevelType: 'general' }, { priceLevelType: { $exists: false } }] }
     : { priceLevelType: value }
+}
+
+// Applicability is broader than an exact Master type filter. No records are copied.
+export function applicablePriceLevelTypeFilter(value) {
+  return value === 'bar' || value === 'restaurant'
+    ? { priceLevelType: { $in: [value, 'bar_and_restaurant'] } }
+    : priceLevelTypeFilter(value)
 }

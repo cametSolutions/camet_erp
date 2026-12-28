@@ -23,7 +23,7 @@ test('type filters accept only the enum and General includes missing fields', ()
   assert.deepEqual(priceLevelTypeFilter('general'), generalFilter);
   assert.deepEqual(priceLevelTypeFilter('all'), {});
   assert.throws(() => validatePriceLevelType('all'), { status: 400 });
-  for (const type of ['bar', 'restaurant']) assert.deepEqual(priceLevelTypeFilter(type), { priceLevelType: type });
+  for (const type of ['bar', 'restaurant', 'bar_and_restaurant']) assert.deepEqual(priceLevelTypeFilter(type), { priceLevelType: type });
   for (const type of [null, '', 'hotel', 'BAR', 1, [], {}]) {
     assert.throws(() => validatePriceLevelType(type), { status: 400 });
     assert.throws(() => priceLevelTypeFilter(type), { status: 400 });
@@ -47,13 +47,13 @@ for (const handler of [getAllSubDetails, getAllSubDetailsBasedUnder]) {
     const res = response();
     await handler({ params: { orgId: cmp_id }, owner, query: { under: 'restaurant' } }, res);
     assert.equal(res.code, 200);
-    assert.deepEqual(find.mock.calls[0].arguments[0], { cmp_id, Primary_user_id: owner, ...(handler === getAllSubDetailsBasedUnder ? { priceLevelType: 'restaurant' } : generalFilter) });
+    assert.deepEqual(find.mock.calls[0].arguments[0], { cmp_id, Primary_user_id: owner, ...(handler === getAllSubDetailsBasedUnder ? { priceLevelType: { $in: ['restaurant', 'bar_and_restaurant'] } } : generalFilter) });
     if (handler === getAllSubDetailsBasedUnder) {
       for (const under of ['bar', undefined, 'hotel']) {
         const scoped = response();
         await handler({ params: { orgId: cmp_id }, owner, query: { under } }, scoped);
         assert.equal(scoped.code, 200);
-        assert.deepEqual(find.mock.calls.at(-1).arguments[0], { cmp_id, Primary_user_id: owner, ...(under === 'bar' ? { priceLevelType: 'bar' } : generalFilter) });
+        assert.deepEqual(find.mock.calls.at(-1).arguments[0], { cmp_id, Primary_user_id: owner, ...(under === 'bar' ? { priceLevelType: { $in: ['bar', 'bar_and_restaurant'] } } : generalFilter) });
       }
     }
   });

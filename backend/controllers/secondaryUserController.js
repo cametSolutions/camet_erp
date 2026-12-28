@@ -1,4 +1,4 @@
-import { priceLevelTypeFilter } from "../utils/priceLevelType.js";
+import { applicablePriceLevelTypeFilter, priceLevelTypeFilter } from "../utils/priceLevelType.js";
 import SecondaryUser from "../models/secondaryUserModel.js";
 import generateSecToken from "../utils/generateSecondaryToken.js";
 import TallyData from "../models/TallyData.js";
@@ -1404,7 +1404,7 @@ export const getAllSubDetailsBasedUnder = async (req, res) => {
         Godown.find({ cmp_id, Primary_user_id,under:under }).select(
           "_id godown defaultGodown"
         ),
-        PriceLevel.find({ cmp_id, Primary_user_id, ...priceLevelTypeFilter(under === "bar" || under === "restaurant" ? under : "general") }).select("_id pricelevel"),
+        PriceLevel.find({ cmp_id, Primary_user_id, ...applicablePriceLevelTypeFilter(under === "bar" || under === "restaurant" ? under : "general") }).select("_id pricelevel"),
       ]);
 
     const result = {
