@@ -141,7 +141,7 @@ export default function DesktopProductEntry({ locked }) {
       <div className="sales-product-search"><label htmlFor="desktop-sale-product">Code / Product</label>
         <div className="sales-product-search-control"><Select ref={searchRef} inputId="desktop-sale-product" instanceId="desktop-sale-product" value={product}
           options={productOptions} filterOption={null} isClearable isDisabled={disabled}
-          getOptionLabel={item => `${item.product_code || ""} ${item.product_name}`.trim()}
+          getOptionLabel={item => `${item.product_code || item.itemCode || ""} ${item.product_name}`.trim()}
           getOptionValue={item => item._id} placeholder="Search code or name…"
           onInputChange={setInput} isLoading={isFetching || input !== search}
           onChange={value => { if (value?._id === "__add_product__") { openProductCreation(); return; } setProduct(value); setStockIndex(value?.GodownList?.length === 1 ? "0" : ""); setError(""); focusNext("desktop-stock-row"); }}
