@@ -189,6 +189,7 @@ export const buildDatabaseFilter = (params) => {
     filter.$or = [
       { product_name: { $regex: params.searchTerm, $options: "i" } },
       { product_code: params.searchTerm },
+      { itemCode: params.searchTerm },
     ];
   }
 

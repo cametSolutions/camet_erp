@@ -1,3 +1,7 @@
+import { reconcileProductHsn } from '../utils/productHsn.js';
+import { priceLevelTypeFilter } from '../utils/priceLevelType.js';
+import { productCompanyScope } from '../utils/productCompany.js';
+import { productPriceFilter } from '../utils/productPricing.js';
 import mongoose from "mongoose";
 import ExcelJS from "exceljs";
 
@@ -299,6 +303,8 @@ const buildExistingProductPriceLevels = ({
           priceLevelId
         );
 
+      if (!masterLevel) return existingLevel.toObject ? existingLevel.toObject() : { ...existingLevel };
+
       let newPrice =
         existingLevel.pricerate;
 
@@ -472,20 +478,8 @@ const buildExistingProductPriceLevels = ({
        * and existing pricelevel reference.
        */
       return {
-        _id:
-          existingLevel._id,
-
-        pricelevel:
-          existingLevel.pricelevel,
-
-        pricerate:
-          newPrice,
-
-        priceDisc:
-          existingLevel.priceDisc ?? 0,
-
-        applicabledt:
-          existingLevel.applicabledt ?? "",
+        ...(existingLevel.toObject ? existingLevel.toObject() : existingLevel),
+        pricerate: newPrice,
       };
     }
   );
@@ -563,6 +557,7 @@ export const importItemsFromExcel = async (
   res
 ) => {
   try {
+    const productScope = await productCompanyScope(req);
     const { cmp_id } =
       req.params;
     const { under } =
@@ -858,6 +853,9 @@ export const importItemsFromExcel = async (
 
       PriceLevel.find({
         cmp_id,
+        // General includes legacy ERP service levels. Add only the requested
+        // module while excluding unrelated Bar/Food prices.
+        $or: [...priceLevelTypeFilter().$or, ...(['bar', 'restaurant'].includes(under) ? [{ priceLevelType: under }] : [])],
       })
         .select(
           "_id pricelevel dineIn takeaway roomService delivery"
@@ -1409,17 +1407,13 @@ export const importItemsFromExcel = async (
               priceLevelData;
           }
 
-          await productModel.findOneAndUpdate(
-            {
-              _id:
-                existingProduct._id,
-
-              cmp_id,
-            },
+          await reconcileProductHsn(updateData, productScope, existingProduct);
+          const updated = await productModel.findOneAndUpdate(
+            productPriceFilter({ ...productScope, _id: existingProduct._id }, existingProduct, priceLevelData !== null),
 
             {
-              $set:
-                updateData,
+              $set: updateData,
+              ...(priceLevelData !== null && { $inc: { __v: 1 } }),
             },
 
             {
@@ -1430,6 +1424,7 @@ export const importItemsFromExcel = async (
             }
           );
 
+          if (!updated) throw new Error('Product prices changed. Reload and try again.');
           result.updated++;
 
           if (
@@ -1514,6 +1509,7 @@ export const importItemsFromExcel = async (
            */
           unit:
             "NOS",
+          unit_conversion: 1,
         };
 
         /* ==================================================
@@ -1633,7 +1629,7 @@ export const importItemsFromExcel = async (
       error
     );
 
-    return res.status(500).json({
+    return res.status(error.status || 500).json({
       success: false,
 
       message:
