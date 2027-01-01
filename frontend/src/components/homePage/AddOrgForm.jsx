@@ -9,7 +9,7 @@ import { industries } from "../../../constants/industries.js";
 import { statesData } from "../../../constants/states.js";
 import { countries } from "../../../constants/countries.js";
 //
-function AddOrgForm({ onSubmit, orgData = {} }) {
+function AddOrgForm({ onSubmit, orgData = {}, importSources = [], onImport }) {
   const [name, setName] = useState("");
   const [pin, setPin] = useState("");
   const [state, setState] = useState("");
@@ -39,6 +39,7 @@ function AddOrgForm({ onSubmit, orgData = {} }) {
   const [symbol, setSymbol] = useState("₹");
   const [printTitle, setPrintTitle] = useState("");
   const [subunit, setSubunit] = useState("Paisa");
+  const [sourceCompanyId, setSourceCompanyId] = useState("");
 
   // useEffect(() => {
   //   const getUserData = async () => {
@@ -130,7 +131,7 @@ function AddOrgForm({ onSubmit, orgData = {} }) {
     setLogo(data.url);
   };
 
-  const submitHandler = async () => {
+  const submitHandler = async (importAfterCreate = false) => {
     if (
       !name.trim() ||
       // (gstNum && !gstNum.trim()) ||
@@ -258,10 +259,23 @@ function AddOrgForm({ onSubmit, orgData = {} }) {
       symbol,
       subunit,
       printTitle,
+      sourceCompanyId: sourceCompanyId || undefined,
     };
 
     // console.log(formData);
-    onSubmit(formData);
+    onSubmit(formData, { importAfterCreate });
+  };
+
+  const importHandler = () => {
+    if (!sourceCompanyId) {
+      toast.error("Select a source company first");
+      return;
+    }
+    if (onImport) {
+      onImport(sourceCompanyId);
+      return;
+    }
+    submitHandler(true);
   };
 
   return (
@@ -289,6 +303,28 @@ function AddOrgForm({ onSubmit, orgData = {} }) {
                   value={name}
                   placeholder="Organization name"
                 />
+              </div>
+            </div>
+            <div className="w-full lg:w-6/12 px-4">
+              <div className="relative w-full mb-3">
+                <label className="block uppercase text-blueGray-600 text-xs font-bold mb-2">
+                  Import full data from company
+                </label>
+                <select
+                  className="border-0 px-2 py-3 placeholder-blueGray-300 text-blueGray-600 bg-white rounded text-sm shadow focus:outline-none focus:ring w-full ease-linear transition-all duration-150"
+                  value={sourceCompanyId}
+                  onChange={(event) => setSourceCompanyId(event.target.value)}
+                  disabled={!importSources.length}
+                >
+                  <option value="">
+                    {importSources.length ? "Select source company" : "No source company available"}
+                  </option>
+                  {importSources.map((company) => (
+                    <option key={company._id} value={company._id}>
+                      {company.name}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
 
@@ -898,9 +934,17 @@ function AddOrgForm({ onSubmit, orgData = {} }) {
           <button
             className="bg-pink-500 mt-4 ml-4 w-20 text-white active:bg-pink-600 font-bold uppercase text-xs px-4 py-2 rounded shadow hover:shadow-md outline-none focus:outline-none mr-1 ease-linear transition-all duration-150 transform hover:scale-105"
             type="button"
-            onClick={submitHandler}
+            onClick={() => submitHandler()}
           >
-            Update
+            Save
+          </button>
+          <button
+            className="bg-blue-600 mt-4 ml-2 text-white active:bg-blue-700 font-bold uppercase text-xs px-4 py-2 rounded shadow hover:shadow-md outline-none focus:outline-none ease-linear transition-all duration-150 transform hover:scale-105 disabled:cursor-not-allowed disabled:opacity-50"
+            type="button"
+            onClick={importHandler}
+            disabled={!importSources.length}
+          >
+            {onImport ? "Import Full Data" : "Create & Import Data"}
           </button>
         </form>
       </div>

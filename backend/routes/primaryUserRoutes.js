@@ -12,6 +12,7 @@ import { registerPrimaryUser,login,
 
 import { primaryIsBlocked } from '../middlewares/isBlocked.js';
 import { companyAuthentication } from '../middlewares/authCompany.js';
+import { importCompanyMasters } from '../controllers/companyMasterImportController.js';
 
 
 router.post('/register', registerPrimaryUser);
@@ -26,6 +27,8 @@ router.post('/editSecUSer/:id',authPrimary,primaryIsBlocked,editSecUSer)
 router.get('/fetchGodownsAndPriceLevels/:cmp_id',authPrimary,primaryIsBlocked,companyAuthentication,fetchGodownsAndPriceLevels)
 router.post('/addSecondaryConfigurations/:cmp_id/:userId',authPrimary,primaryIsBlocked,companyAuthentication,addSecondaryConfigurations)
 router.get("/fetchConfigurationCurrentNumber/:orgId/:_id",authPrimary,primaryIsBlocked,fetchConfigurationCurrentNumber)
+// Copies item masters between companies owned by the logged-in primary user.
+router.post('/companies/:targetCompanyId/import-masters', authPrimary, primaryIsBlocked, importCompanyMasters);
 
 
 export default router;

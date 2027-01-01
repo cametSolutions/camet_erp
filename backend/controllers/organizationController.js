@@ -147,7 +147,11 @@ export const addOrganizations = async (req, res) => {
 
     return res
       .status(200)
-      .json({ success: true, message: "Organization added successfully" });
+      .json({
+        success: true,
+        message: "Organization added successfully",
+        organizationId: organization[0]._id,
+      });
   } catch (error) {
     // Rollback the transaction on error
     await session.abortTransaction();

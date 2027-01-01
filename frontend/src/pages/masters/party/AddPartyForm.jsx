@@ -12,6 +12,8 @@ function AddPartyForm({
   loading,
   setLoading,
   allowEditing = true,
+  defaultPartyName = "",
+  defaultAccountGroupName = "Sundry Debtors",
 }) {
   // const [tab, setTab] = useState("business");
   const [accountGroup, setAccountGroup] = useState("");
@@ -55,12 +57,12 @@ function AddPartyForm({
   console.log(country);
   useEffect(() => {
     if (accountGroupList) {
-      let findSpecificOne = accountGroupList.data?.find(
-        (acc) => acc?.accountGroup == "Sundry Debtors",
+      const findSpecificOne = accountGroupList.data?.find(
+        (acc) => acc?.accountGroup === defaultAccountGroupName,
       );
       setAccountGroup(findSpecificOne?._id);
     }
-  }, [accountGroupList]);
+  }, [accountGroupList, defaultAccountGroupName]);
 
   useEffect(() => {
     // setCmp_id(companytId);
@@ -104,6 +106,10 @@ function AddPartyForm({
       setIsHotelAgent(isHotelAgent);
     }
   }, [partyDetails]);
+
+  useEffect(() => {
+    if (defaultPartyName) setPartyName(defaultPartyName);
+  }, [defaultPartyName]);
 
   const handleAccountGroup = (value) => {
     setAccountGroup(value);
