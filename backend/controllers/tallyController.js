@@ -1,3 +1,4 @@
+import { resolveGodownMappings } from '../utils/priceLevelGodowns.js';
 import { reconcileProductHsn } from '../utils/productHsn.js';
 import { validateProductReferences } from '../utils/productCompany.js';
 import { mergeProductPriceLevels, productPriceFilter, pickDefined } from '../utils/productPricing.js';
@@ -2263,6 +2264,7 @@ export const addSubDetails = async (req, res) => {
             existingItem = await Model.findOne({
               [nameField]: item[nameField],
               cmp_id: item.cmp_id,
+              ...(Object.hasOwn(item, "priceLevelType") && priceLevelTypeFilter(item.priceLevelType)),
             });
           }
         } else {
@@ -2271,6 +2273,11 @@ export const addSubDetails = async (req, res) => {
             [idField]: item[idField],
             cmp_id: item.cmp_id,
           });
+        }
+
+        if (isPriceLevel) {
+          const mappings = await resolveGodownMappings(item, existingItem?.toObject ? existingItem.toObject() : existingItem, item.cmp_id, { preserveLegacyOmission: true });
+          if (mappings !== undefined) item.godownMappings = mappings;
         }
 
         if (existingItem) {

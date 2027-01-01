@@ -70,7 +70,15 @@ const godownScheme = new mongoose.Schema({
 });
 
 const priceLevelSchema = new mongoose.Schema({
-  priceLevelType: { type: String, enum: ["general", "bar", "restaurant"], default: "general" },
+  priceLevelType: { type: String, enum: ["general", "bar", "restaurant", "bar_and_restaurant"], default: "general" },
+  godownMappings: {
+    type: [new mongoose.Schema({
+      productType: { type: String, enum: ['beverage', 'food'], required: true },
+      godownId: { type: mongoose.Schema.Types.ObjectId, ref: 'Godown', required: true },
+    }, { _id: false })],
+    default: undefined,
+    validate: (rows) => rows == null || new Set(rows.map((row) => row.productType)).size === rows.length,
+  },
   happyHour: {
     enabled: { type: Boolean, default: false },
     startTime: String,

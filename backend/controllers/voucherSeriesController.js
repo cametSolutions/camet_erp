@@ -1,6 +1,26 @@
 import { checkSeriesNumberExists } from "../helpers/voucherHelper.js";
 import VoucherSeries from "../models/VoucherSeriesModel.js";
 import SecondaryUserModel from "../models/secondaryUserModel.js";
+import Organization from "../models/OragnizationModel.js";
+
+export async function requireVoucherMasterAccess(req, res, next) {
+  try {
+    const user = await SecondaryUserModel.findOne({ _id: req.sUserId, primaryUser: req.owner, organization: req.params.cmp_id, isBlocked: { $ne: true } }).lean();
+    const company = user && await Organization.findOne({ _id: req.params.cmp_id, owner: req.owner, isBlocked: { $ne: true } }).lean();
+    if (!user || !company || user.permissions?.voucher !== true) return res.status(403).json({ message: "Voucher Master access denied" });
+    let type = req.body?.voucherType || req.query?.voucherType;
+    if (req.body?.seriesId) {
+      const storedType = (await VoucherSeries.findOne({ cmp_id: req.params.cmp_id, Primary_user_id: req.owner, "series._id": req.body.seriesId }).lean())?.voucherType;
+      if (!storedType || (type && type !== storedType)) return res.status(403).json({ message: "Voucher type or company mismatch" });
+      type = storedType;
+    }
+    if (["memoRandom", "bot"].includes(type) && user.permissions?.restaurantManagement !== true) return res.status(403).json({ message: "Restaurant module access denied" });
+    return next();
+  } catch { return res.status(400).json({ message: "Invalid voucher configuration" }); }
+}
+
+const ticketType = (type) => ["memoRandom", "bot"].includes(type);
+const nextVoucherNumber = (type, s) => `${s.prefix || ""}${String(type === "laundryallocation" ? Math.max(s.currentNumber, s.lastUsedNumber ?? 1) : s.lastUsedNumber ?? s.currentNumber).padStart(s.widthOfNumericalPart || 2, "0")}${s.suffix || ""}`;
 
 // Separate validation function for checking duplicate voucher series
 const checkForDuplicateSeries = (
@@ -108,7 +128,7 @@ export const getSeriesByVoucher = async (req, res) => {
       }
     }
 
-    return res.status(200).json({ series });
+    return res.status(200).json({ series: series.map((s) => ({ ...s, nextVoucherNumber: nextVoucherNumber(seriesDoc.voucherType, s) })) });
   } catch (error) {
     console.error("Error fetching series:", error);
     return res.status(500).json({ message: "Server error" });
@@ -121,7 +141,13 @@ export const createVoucherSeries = async (req, res) => {
   const cmp_id = req.params.cmp_id;
   const ownerId = req.owner;
 
-  newSeries.lastUsedNumber = newSeries.currentNumber;
+  if (!newSeries || !VoucherSeries.schema.path("voucherType").enumValues.includes(voucherType)) return res.status(400).json({ message: "Invalid voucher type or series" });
+  newSeries.currentNumber = Number(newSeries.currentNumber);
+  newSeries.widthOfNumericalPart = Number(newSeries.widthOfNumericalPart);
+  if (!Number.isSafeInteger(newSeries.currentNumber) || newSeries.currentNumber < 1 || !Number.isSafeInteger(newSeries.widthOfNumericalPart) || newSeries.widthOfNumericalPart < 1 || newSeries.widthOfNumericalPart > 100) return res.status(400).json({ message: "Invalid series numbers" });
+  newSeries.lastUsedNumber = voucherType === "laundryallocation" ? 1 : newSeries.currentNumber;
+  if (ticketType(voucherType)) newSeries.under = voucherType === "memoRandom" ? "restaurant" : "bar";
+  if (voucherType === "laundryallocation") newSeries.under = "laundry";
 
   // Step 1: Basic validation
   if (
@@ -176,17 +202,20 @@ export const createVoucherSeries = async (req, res) => {
       const currentNumber = newSeries.currentNumber || 1;
 
       // Step 5: Push the new series into the existing series array
-      doc.series.push({
+      const originalSeries = doc.series.map((s) => s.toObject());
+      const addedSeries = {
         ...newSeries,
         currentNumber: newSeries.currentNumber || 1, // Default current number to 1 if not provided
         isDefault: false, // Not default unless explicitly set elsewhere
-      });
+      };
 
-      await doc.save();
+      const updated = await VoucherSeries.findOneAndUpdate({ cmp_id, voucherType, $expr: { $eq: [{ $ifNull: ["$series", []] }, { $literal: originalSeries }] } }, { $push: { series: addedSeries } }, { new: true, runValidators: true });
+      if (!updated) return res.status(409).json({ message: "Series changed. Refresh and retry." });
 
       return res.status(200).json({
         success: true,
         message: "Series added successfully",
+        series: updated.series.map((s) => ({ ...s.toObject(), nextVoucherNumber: nextVoucherNumber(voucherType, s) })),
       });
     }
 
@@ -209,6 +238,7 @@ export const createVoucherSeries = async (req, res) => {
     return res.status(201).json({
       success: true,
       message: "Series created successfully",
+      series: newDoc.series.map((s) => ({ ...s.toObject(), nextVoucherNumber: nextVoucherNumber(voucherType, s) })),
     });
   } catch (error) {
     console.error("Error creating voucher series:", error);
@@ -232,6 +262,11 @@ export const deleteVoucherSeriesById = async (req, res) => {
   }
 
   try {
+    const current = await VoucherSeries.findOne({ cmp_id, voucherType });
+    const target = current?.series.find((s) => String(s._id) === String(seriesId));
+    if (!target) return res.status(404).json({ message: "Series not found" });
+    if (target.isDefault || target.currentlySelected) return res.status(409).json({ message: "Cannot delete default or selected series" });
+    if (["memoRandom", "bot", "laundryallocation"].includes(voucherType)) return res.status(409).json({ message: "Operational voucher series must be retained for historical references" });
     const updatedDoc = await VoucherSeries.findOneAndUpdate(
       { cmp_id, voucherType },
       {
@@ -312,7 +347,14 @@ export const editVoucherSeriesById = async (req, res) => {
       });
     }
 
-    const isNumberExists = await checkSeriesNumberExists(
+    const old = doc.series.find((s) => String(s._id) === String(seriesId));
+    const originalSeries = doc.series.map((s) => s.toObject());
+    const number = Number(updatedSeries.currentNumber);
+    const width = Number(updatedSeries.widthOfNumericalPart);
+    if (!Number.isSafeInteger(number) || number < 1 || !Number.isSafeInteger(width) || width < 1 || width > 100) return res.status(400).json({ message: "Invalid series numbers" });
+    if ((req.body.expectedCurrentNumber !== undefined && req.body.expectedCurrentNumber !== old.currentNumber) || (req.body.expectedLastUsedNumber !== undefined && req.body.expectedLastUsedNumber !== old.lastUsedNumber)) return res.status(409).json({ message: "Series changed. Refresh and retry." });
+    if (ticketType(doc.voucherType) && number < (old.lastUsedNumber ?? 1)) return res.status(409).json({ message: "Next number cannot move backwards" });
+    const isNumberExists = !["memoRandom", "bot", "laundryallocation", "deliveryNote"].includes(doc.voucherType) && await checkSeriesNumberExists(
       cmp_id,
       seriesId,
       updatedSeries.currentNumber,
@@ -331,6 +373,7 @@ export const editVoucherSeriesById = async (req, res) => {
       {
         cmp_id,
         "series._id": seriesId,
+        $expr: { $eq: [{ $ifNull: ["$series", []] }, { $literal: originalSeries }] },
       },
       {
         $set: {
@@ -340,16 +383,18 @@ export const editVoucherSeriesById = async (req, res) => {
           "series.$.currentNumber": updatedSeries.currentNumber || 1,
           "series.$.widthOfNumericalPart":
             updatedSeries.widthOfNumericalPart || 1,
-          "series.$.under":updatedSeries.under
+          "series.$.under": doc.voucherType === "memoRandom" ? "restaurant" : doc.voucherType === "bot" ? "bar" : doc.voucherType === "laundryallocation" ? "laundry" : updatedSeries.under,
+          ...(ticketType(doc.voucherType) && number !== old.currentNumber ? { "series.$.lastUsedNumber": number } : {})
         },
       },
-      { new: true }
+      { new: true, runValidators: true }
     );
 
+    if (!updatedDoc) return res.status(409).json({ message: "Series changed. Refresh and retry." });
     return res.status(200).json({
       success: true,
       message: "Series updated successfully",
-      series: updatedDoc.series,
+      series: updatedDoc.series.map((s) => ({ ...s.toObject(), nextVoucherNumber: nextVoucherNumber(updatedDoc.voucherType, s) })),
     });
   } catch (err) {
     console.error("Edit series error:", err);
@@ -376,13 +421,16 @@ export const makeTheSeriesAsCurrentlySelected = async (req, res) => {
     }
 
     // Update each series: set the matching one to true, others to false
+    if (!doc.series.some((s) => String(s._id) === String(seriesId))) return res.status(404).json({ message: "Series not found" });
+    const originalSeries = doc.series.map((s) => s.toObject());
     doc.series = doc.series.map((s) => ({
       ...s.toObject(),
       currentlySelected: s._id.toString() === seriesId,
     }));
 
     // Save the updated document
-    const updatedDoc = await doc.save();
+    const updatedDoc = await VoucherSeries.findOneAndUpdate({ cmp_id, voucherType, $expr: { $eq: [{ $ifNull: ["$series", []] }, { $literal: originalSeries }] } }, { $set: { series: doc.series } }, { new: true, runValidators: true });
+    if (!updatedDoc) return res.status(409).json({ message: "Series changed. Refresh and retry." });
 
     return res.status(200).json({
       success: true,

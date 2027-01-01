@@ -501,9 +501,10 @@ test('shared unit-price validation accepts clears and rejects blank units, negat
   for (const patch of [{ unit: ' ' }, { quantity: -0.5 }, { quantity: Infinity }, { pricerate: -1 }, { pricerate: Infinity }, { happyHourRate: -1 }, { happyHourRate: Infinity }]) await assert.rejects(create(patch).validate());
 });
 
-test('ERP, restaurant and Tally legacy edits preserve Bar unit prices including explicit clears', async () => {
+for (const priceLevelType of ['bar', 'bar_and_restaurant']) test(`ERP, restaurant and Tally legacy edits preserve ${priceLevelType} prices including zero and clears`, async () => {
+  await PriceLevel.collection.updateOne({ _id: bar }, { $set: { priceLevelType } });
   const row = await seed();
-  await Product.collection.updateOne({ _id: row._id }, { $set: { 'Priceleveles.1.unitPrices.0.pricerate': null } });
+  await Product.collection.updateOne({ _id: row._id }, { $set: { 'Priceleveles.1.unitPrices.0.pricerate': null, 'Priceleveles.1.unitPrices.0.happyHourRate': 0 } });
   const before = await stored(row);
   const check = async () => {
     const actual = await stored(row);
@@ -523,4 +524,41 @@ test('ERP, restaurant and Tally legacy edits preserve Bar unit prices including 
   await updatePriceLevels({ body: { data: { Priceleveles: [{ cmp_id: String(company), Primary_user_id: String(owner), product_master_id: 'P1', pricelevel: 'Standard', pricerate: 120 }] } } }, tally);
   assert.equal(tally.code, 200, JSON.stringify(tally.data));
   await check();
+});
+
+
+test('ERP godown mappings validate company ownership and preserve legacy omitted mappings through ERP/Tally', async () => {
+  const { addProductSubDetails, editProductSubDetails, getProductSubDetails } = await import('../controllers/productController.js');
+  const { addSubDetails } = await import('../controllers/tallyController.js');
+  const mapping = [{ productType: 'beverage', godownId: godown }, { productType: 'food', godownId: godown }];
+  const create = response();
+  await addProductSubDetails({ params: { orgId: String(company) }, pUserId: String(owner), body: { pricelevel: 'Mapped Shared', priceLevelType: 'bar_and_restaurant', godownMappings: mapping } }, create);
+  assert.equal(create.code, 201, JSON.stringify(create.data));
+  const shared = await PriceLevel.findOne({ pricelevel: 'Mapped Shared' }).lean();
+  assert.deepEqual(shared.godownMappings, mapping);
+  const read = response();
+  await getProductSubDetails({ params: { orgId: String(company) }, pUserId: String(owner), sUserId: String(user), query: { type: 'pricelevel', priceLevelType: 'bar_and_restaurant' } }, read);
+  assert.equal(read.code, 200);
+  assert.deepEqual(read.data.data[0].toObject().godownMappings, mapping);
+  const foreignGodown = id();
+  await Godown.collection.insertOne({ _id: foreignGodown, cmp_id: otherCompany, godown: 'Foreign' });
+  const bad = response();
+  await editProductSubDetails({ params: { orgId: String(company), id: String(shared._id) }, query: { type: 'pricelevel' }, body: { godownMappings: [{ productType: 'beverage', godownId: foreignGodown }, mapping[1]] } }, bad);
+  assert.equal(bad.code, 400);
+  assert.deepEqual((await PriceLevel.findById(shared._id).lean()).godownMappings, mapping);
+  const edit = response();
+  await editProductSubDetails({ params: { orgId: String(company), id: String(shared._id) }, query: { type: 'pricelevel' }, body: { pricelevel: 'Renamed Shared' } }, edit);
+  assert.equal(edit.code, 200);
+  assert.deepEqual((await PriceLevel.findById(shared._id).lean()).godownMappings, mapping);
+  const tally = response();
+  await addSubDetails({ path: '/master/addPriceLevels', body: { data: [{ pricelevel_id: String(shared._id), pricelevel: 'Renamed Shared', cmp_id: String(company), Primary_user_id: String(owner) }] } }, tally);
+  assert.equal(tally.data.counts.success, 1, JSON.stringify(tally.data));
+  assert.deepEqual((await PriceLevel.findById(shared._id).lean()).godownMappings, mapping);
+  const legacy = response();
+  await editProductSubDetails({ params: { orgId: String(company), id: String(bar) }, query: { type: 'pricelevel' }, body: { pricelevel: 'Legacy rename' } }, legacy);
+  assert.equal(legacy.code, 200);
+  assert.equal((await PriceLevel.collection.findOne({ _id: bar })).godownMappings, undefined);
+  const required = response();
+  await addProductSubDetails({ params: { orgId: String(company) }, pUserId: String(owner), body: { pricelevel: 'Missing mappings', priceLevelType: 'bar' } }, required);
+  assert.equal(required.code, 400);
 });

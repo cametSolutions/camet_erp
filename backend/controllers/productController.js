@@ -1,3 +1,4 @@
+import { resolveGodownMappings } from '../utils/priceLevelGodowns.js';
 import { reconcileProductHsn } from '../utils/productHsn.js';
 import { barProductType, barProductValues, productHasStock, productHasReferences } from '../utils/barProductMaster.js';
 import { productCompanyScope, validateProductReferences } from '../utils/productCompany.js';
@@ -243,7 +244,9 @@ export const addProductSubDetails = async (req, res) => {
           }
           happyHour = normalized.value;
         }
+        const godownMappings = await resolveGodownMappings(subDetails, undefined, orgId);
         dataToSave = {
+          ...(godownMappings !== undefined && { godownMappings }),
           ...(happyHour && { happyHour }),
           ...(Object.hasOwn(subDetails, "priceLevelType") && { priceLevelType: validatePriceLevelType(subDetails.priceLevelType) }),
           _id: generatedId,
@@ -545,8 +548,10 @@ export const editProductSubDetails = async (req, res) => {
         category_id: req.body["category_id"],
       });
     } else if (type === "pricelevel") {
-      // Build update object dynamically, only including changed fields
+      // Legacy clients may omit mappings; explicit configuration is validated.
       const updateFields = {};
+      const godownMappings = await resolveGodownMappings(req.body, existingItem.toObject(), orgId, { preserveLegacyOmission: true });
+      if (godownMappings !== undefined) updateFields.godownMappings = godownMappings;
 
       if (req.body.pricelevel !== undefined) {
         updateFields.pricelevel = req.body.pricelevel;
