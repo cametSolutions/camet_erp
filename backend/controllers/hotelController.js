@@ -2372,7 +2372,6 @@ export const getAllRoomsWithStatusForDate = async (req, res) => {
     const occupiedRoomIds = new Set();
     for (const checkin of AllCheckIns) {
       for (const selRoom of checkin.selectedRooms) {
-        console.log("selRoom", checkin);
         if (selRoom?.roomId && !selRoom?.isSwapped && !checkin?.isHold) {
           occupiedRoomIds.add(selRoom.roomId.toString());
         }

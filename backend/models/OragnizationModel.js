@@ -72,6 +72,7 @@ const organizationSchema = new mongoose.Schema(
             sale: false,
             saleOrder: false,
             restaurantSale: false,
+            barSale: false,
             hotelSales: false,
           },
         },
