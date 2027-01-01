@@ -4,10 +4,18 @@ import SecondaryUserModel from "../models/secondaryUserModel.js";
 import Organization from "../models/OragnizationModel.js";
 
 export async function requireVoucherMasterAccess(req, res, next) {
+  return authorizeVoucherSeries(req, res, next);
+}
+
+export async function requireVoucherSeriesReadAccess(req, res, next) {
+  return authorizeVoucherSeries(req, res, next, { operationalRead: true });
+}
+
+async function authorizeVoucherSeries(req, res, next, { operationalRead = false } = {}) {
   try {
     const user = await SecondaryUserModel.findOne({ _id: req.sUserId, primaryUser: req.owner, organization: req.params.cmp_id, isBlocked: { $ne: true } }).lean();
     const company = user && await Organization.findOne({ _id: req.params.cmp_id, owner: req.owner, isBlocked: { $ne: true } }).lean();
-    if (!user || !company || user.permissions?.voucher !== true) return res.status(403).json({ message: "Voucher Master access denied" });
+    if (!user || !company) return res.status(403).json({ message: "Voucher Master access denied" });
     let type = req.body?.voucherType || req.query?.voucherType;
     if (req.body?.seriesId) {
       const storedType = (await VoucherSeries.findOne({ cmp_id: req.params.cmp_id, Primary_user_id: req.owner, "series._id": req.body.seriesId }).lean())?.voucherType;
@@ -15,6 +23,10 @@ export async function requireVoucherMasterAccess(req, res, next) {
       type = storedType;
     }
     if (["memoRandom", "bot"].includes(type) && user.permissions?.restaurantManagement !== true) return res.status(403).json({ message: "Restaurant module access denied" });
+    const normalizedType = type === "sale" ? "sales" : type;
+    const hotelRead = operationalRead && user.permissions?.hotelManagement === true && ["saleOrder", "deliveryNote", "sales"].includes(normalizedType);
+    const restaurantRead = operationalRead && user.permissions?.restaurantManagement === true && ["sales", "memoRandom", "bot"].includes(normalizedType);
+    if (user.permissions?.voucher !== true && !hotelRead && !restaurantRead) return res.status(403).json({ message: "Voucher Master access denied" });
     return next();
   } catch { return res.status(400).json({ message: "Invalid voucher configuration" }); }
 }
@@ -184,7 +196,8 @@ export const createVoucherSeries = async (req, res) => {
 
   try {
     // Step 2: Check if a voucherType already exists for this company
-    const doc = await VoucherSeries.findOne({ cmp_id, voucherType });
+    const stored = await VoucherSeries.findOne({ cmp_id, voucherType }).lean();
+    const doc = stored && VoucherSeries.hydrate(stored);
 
     if (doc) {
       // Step 3: Check for duplicate seriesName OR same prefix + suffix
@@ -202,7 +215,8 @@ export const createVoucherSeries = async (req, res) => {
       const currentNumber = newSeries.currentNumber || 1;
 
       // Step 5: Push the new series into the existing series array
-      const originalSeries = doc.series.map((s) => s.toObject());
+      // Compare exactly what MongoDB stored; hydration adds missing legacy defaults.
+      const originalSeries = stored.series ?? [];
       const addedSeries = {
         ...newSeries,
         currentNumber: newSeries.currentNumber || 1, // Default current number to 1 if not provided
@@ -320,10 +334,11 @@ export const editVoucherSeriesById = async (req, res) => {
 
   try {
     // First, find the document to check for duplicates
-    const doc = await VoucherSeries.findOne({
+    const stored = await VoucherSeries.findOne({
       cmp_id,
       "series._id": seriesId,
-    });
+    }).lean();
+    const doc = stored && VoucherSeries.hydrate(stored);
 
     if (!doc) {
       return res.status(404).json({
@@ -348,7 +363,7 @@ export const editVoucherSeriesById = async (req, res) => {
     }
 
     const old = doc.series.find((s) => String(s._id) === String(seriesId));
-    const originalSeries = doc.series.map((s) => s.toObject());
+    const originalSeries = stored.series ?? [];
     const number = Number(updatedSeries.currentNumber);
     const width = Number(updatedSeries.widthOfNumericalPart);
     if (!Number.isSafeInteger(number) || number < 1 || !Number.isSafeInteger(width) || width < 1 || width > 100) return res.status(400).json({ message: "Invalid series numbers" });
@@ -412,7 +427,8 @@ export const makeTheSeriesAsCurrentlySelected = async (req, res) => {
 
   try {
     // Fetch the current document
-    const doc = await VoucherSeries.findOne({ cmp_id, voucherType });
+    const stored = await VoucherSeries.findOne({ cmp_id, voucherType }).lean();
+    const doc = stored && VoucherSeries.hydrate(stored);
     if (!doc) {
       return res.status(404).json({
         success: false,
@@ -422,14 +438,14 @@ export const makeTheSeriesAsCurrentlySelected = async (req, res) => {
 
     // Update each series: set the matching one to true, others to false
     if (!doc.series.some((s) => String(s._id) === String(seriesId))) return res.status(404).json({ message: "Series not found" });
-    const originalSeries = doc.series.map((s) => s.toObject());
-    doc.series = doc.series.map((s) => ({
-      ...s.toObject(),
-      currentlySelected: s._id.toString() === seriesId,
+    const originalSeries = stored.series ?? [];
+    const selectedSeries = originalSeries.map((s) => ({
+      ...s,
+      currentlySelected: String(s._id) === String(seriesId),
     }));
 
     // Save the updated document
-    const updatedDoc = await VoucherSeries.findOneAndUpdate({ cmp_id, voucherType, $expr: { $eq: [{ $ifNull: ["$series", []] }, { $literal: originalSeries }] } }, { $set: { series: doc.series } }, { new: true, runValidators: true });
+    const updatedDoc = await VoucherSeries.findOneAndUpdate({ cmp_id, voucherType, $expr: { $eq: [{ $ifNull: ["$series", []] }, { $literal: originalSeries }] } }, { $set: { series: selectedSeries } }, { new: true, runValidators: true });
     if (!updatedDoc) return res.status(409).json({ message: "Series changed. Refresh and retry." });
 
     return res.status(200).json({

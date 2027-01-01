@@ -1,0 +1,88 @@
+TAP version 13
+# false false false
+# Subtest: legacy series create works without stored optional defaults
+ok 1 - legacy series create works without stored optional defaults
+  ---
+  duration_ms: 2339.3874
+  ...
+# false false false
+# Subtest: legacy series create rejects a concurrent counter change
+ok 2 - legacy series create rejects a concurrent counter change
+  ---
+  duration_ms: 16.5705
+  ...
+# Subtest: legacy series edit works without stored optional defaults
+ok 3 - legacy series edit works without stored optional defaults
+  ---
+  duration_ms: 17.1941
+  ...
+# Subtest: legacy series edit rejects a concurrent counter change
+ok 4 - legacy series edit rejects a concurrent counter change
+  ---
+  duration_ms: 12.6297
+  ...
+# Subtest: legacy series select works without stored optional defaults
+ok 5 - legacy series select works without stored optional defaults
+  ---
+  duration_ms: 13.8325
+  ...
+# Subtest: legacy series select rejects a concurrent counter change
+ok 6 - legacy series select rejects a concurrent counter change
+  ---
+  duration_ms: 13.0944
+  ...
+# Subtest: company defaults include KOT and BOT, are repeatable and do not reset issued counters
+ok 7 - company defaults include KOT and BOT, are repeatable and do not reset issued counters
+  ---
+  duration_ms: 133.4965
+  ...
+# Subtest: repairs a missing default and voucher type while retaining custom current series and other companies
+ok 8 - repairs a missing default and voucher type while retaining custom current series and other companies
+  ---
+  duration_ms: 182.0486
+  ...
+# Subtest: ERP rejects deleting seeded default KOT and BOT series
+ok 9 - ERP rejects deleting seeded default KOT and BOT series
+  ---
+  duration_ms: 59.5559
+  ...
+# Invalid voucher type: memoRandom
+# Subtest: shared schema supports KOT, BOT and Laundry without changing collection
+ok 10 - shared schema supports KOT, BOT and Laundry without changing collection
+  ---
+  duration_ms: 15.8559
+  ...
+# Subtest: KOT creation initializes the ERP counter and restaurant classification
+ok 11 - KOT creation initializes the ERP counter and restaurant classification
+  ---
+  duration_ms: 3.7404
+  ...
+# Subtest: KOT edit updates the effective counter with atomic snapshot protection
+ok 12 - KOT edit updates the effective counter with atomic snapshot protection
+  ---
+  duration_ms: 3.9435
+  ...
+# Subtest: company and module permission guards deny access
+ok 13 - company and module permission guards deny access
+  ---
+  duration_ms: 1.1324
+  ...
+# Subtest: ERP preview uses actual internal counter rather than editable display counter
+ok 14 - ERP preview uses actual internal counter rather than editable display counter
+  ---
+  duration_ms: 0.8335
+  ...
+# Subtest: hotel and restaurant operators can read their series without Voucher Master access
+ok 15 - hotel and restaurant operators can read their series without Voucher Master access
+  ---
+  duration_ms: 2.636
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4602.7576

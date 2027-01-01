@@ -8,7 +8,7 @@ import { createServer } from 'node:net';
 import mongoose from 'mongoose';
 import VoucherSeries from '../models/VoucherSeriesModel.js';
 import { createDefaultVoucherSeries } from '../helpers/organizationHelper.js';
-import { deleteVoucherSeriesById } from '../controllers/voucherSeriesController.js';
+import { deleteVoucherSeriesById, createVoucherSeries, editVoucherSeriesById, makeTheSeriesAsCurrentlySelected } from '../controllers/voucherSeriesController.js';
 
 let mongo, folder, exited;
 const companyId = new mongoose.Types.ObjectId(), ownerId = new mongoose.Types.ObjectId();
@@ -30,6 +30,41 @@ after(async () => {
 });
 beforeEach(async () => { await VoucherSeries.deleteMany({}); });
 const seed = (overrides = {}) => createDefaultVoucherSeries({ companyId, ownerId, ...overrides });
+
+for (const action of ['create', 'edit', 'select']) {
+  for (const concurrent of [false, true]) {
+    test(`legacy series ${action} ${concurrent ? 'rejects a concurrent counter change' : 'works without stored optional defaults'}`, async (t) => {
+      const seriesId = new mongoose.Types.ObjectId();
+      const legacy = { _id: seriesId, seriesName: 'Legacy', currentNumber: 7, widthOfNumericalPart: 3, lastUsedNumber: 19 };
+      await VoucherSeries.collection.insertOne({ cmp_id: companyId, Primary_user_id: ownerId, voucherType: 'deliveryNote', series: [legacy] });
+      if (concurrent) {
+        const original = VoucherSeries.findOneAndUpdate;
+        t.mock.method(VoucherSeries, 'findOneAndUpdate', async function (...args) {
+          await VoucherSeries.collection.updateOne({ cmp_id: companyId }, { $inc: { 'series.0.lastUsedNumber': 1 } });
+          return original.apply(this, args);
+        });
+      }
+      const req = { params: { cmp_id: String(companyId) }, owner: ownerId, body: { voucherType: 'deliveryNote', seriesId: String(seriesId) } };
+      const res = { status(code) { this.code = code; return this; }, json(data) { this.data = data; return this; } };
+      if (action === 'create') {
+        req.body.newSeries = { seriesName: 'New', prefix: 'NEW-', currentNumber: 1, widthOfNumericalPart: 3 };
+        await createVoucherSeries(req, res);
+      } else if (action === 'edit') {
+        req.body.updatedSeries = { ...legacy, seriesName: 'Renamed' };
+        await editVoucherSeriesById(req, res);
+      } else {
+        await makeTheSeriesAsCurrentlySelected(req, res);
+      }
+      assert.equal(res.code, concurrent ? 409 : 200, JSON.stringify(res.data));
+      const stored = await VoucherSeries.collection.findOne({ cmp_id: companyId });
+      assert.equal(stored.series[0].lastUsedNumber, concurrent ? 20 : 19);
+      assert.equal(stored.series[0].currentNumber, 7);
+      assert.equal(stored.series.length, !concurrent && action === 'create' ? 2 : 1);
+      assert.equal(stored.series[0].seriesName, !concurrent && action === 'edit' ? 'Renamed' : 'Legacy');
+      if (!concurrent && action === 'select') assert.equal(stored.series[0].currentlySelected, true);
+    });
+  }
+}
 test('company defaults include KOT and BOT, are repeatable and do not reset issued counters', async () => {
   await seed();
   assert.equal(await VoucherSeries.countDocuments(), 12);
