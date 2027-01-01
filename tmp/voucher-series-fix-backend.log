@@ -1,0 +1,2329 @@
+TAP version 13
+# calculateBillPending: voucherType=sales, billAmount=100, receipts=60, payments=20
+# calculateBillPending: voucherType=creditNote, billAmount=100, receipts=10, payments=20
+# calculateBillPending: voucherType=sales, billAmount=100, receipts=60, payments=20
+# billamountmap Map(1) { 'S1' => { remainingAmount: undefined, settledAmount: 10 } }
+# outstandingdata [
+#   {
+#     _id: new ObjectId('6b376dc7d88dbb0f05d33ec8'),
+#     billId: 'S1',
+#     source: 'sales',
+#     bill_amount: 100,
+#     adjustmentAmount: 50,
+#     appliedReceipts: [],
+#     appliedPayments: []
+#   }
+# ]
+# calculateBillPending: voucherType=sales, billAmount=100, receipts=10, payments=0
+# balance 40
+# calculateBillPending: voucherType=sales, billAmount=100, receipts=0, payments=10
+# balance 60
+# line 260 salescontroller
+# companyid in the formattolocatedatedd new ObjectId('6b376dc8d88dbb0f05d33f3d')
+# doneeeeeeeeeeeeee
+# calculateBillPending: voucherType=sales, billAmount=30, receipts=0, payments=0
+# New bill balance: 30
+# old bill balance: 100
+# Sum of applied payments: 0
+# Sum of applied receipts: 0
+# Bill pending amount: 30
+# line 260 salescontroller
+# companyid in the formattolocatedatedd new ObjectId('6b376dc8d88dbb0f05d33f49')
+# doneeeeeeeeeeeeee
+# calculateBillPending: voucherType=sales, billAmount=30, receipts=0, payments=0
+# New bill balance: 30
+# old bill balance: 100
+# Sum of applied payments: 0
+# Sum of applied receipts: 0
+# Bill pending amount: 30
+# Error editing sale: Error: Allocation storage failed
+#     at Object.<anonymous> (file:///C:/Users/T480s/Desktop/camet_erp/backend/tests/adjustment.test.js:222:61)
+#     at Object.apply (node:internal/test_runner/mock/mock:598:20)
+#     at allocateCreditToSales (file:///C:/Users/T480s/Desktop/camet_erp/backend/helpers/adjustmentHelper.js:82:20)
+#     at async finishAdjustmentEdit (file:///C:/Users/T480s/Desktop/camet_erp/backend/helpers/adjustmentHelper.js:165:27)
+#     at async editSale (file:///C:/Users/T480s/Desktop/camet_erp/backend/controllers/saleController.js:364:27)
+#     at async TestContext.<anonymous> (file:///C:/Users/T480s/Desktop/camet_erp/backend/tests/adjustment.test.js:225:2)
+#     at async Test.run (node:internal/test_runner/test:980:9)
+#     at async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+# reached here
+# creditnotecontroller line 294
+# companyid in the formattolocatedatedd new ObjectId('6b376dc8d88dbb0f05d33f55')
+# doneeeeeeeeeeeeee
+# calculateBillPending: voucherType=creditNote, billAmount=20, receipts=0, payments=0
+# New bill balance: 20
+# old bill balance: 50
+# Sum of applied payments: 0
+# Sum of applied receipts: 0
+# Bill pending amount: -20
+# reached here
+# creditnotecontroller line 294
+# companyid in the formattolocatedatedd new ObjectId('6b376dc8d88dbb0f05d33f61')
+# doneeeeeeeeeeeeee
+# calculateBillPending: voucherType=creditNote, billAmount=20, receipts=0, payments=0
+# New bill balance: 20
+# old bill balance: 50
+# Sum of applied payments: 0
+# Sum of applied receipts: 0
+# Bill pending amount: -20
+# Error: Allocation storage failed
+#     at Object.<anonymous> (file:///C:/Users/T480s/Desktop/camet_erp/backend/tests/adjustment.test.js:222:61)
+#     at Object.apply (node:internal/test_runner/mock/mock:598:20)
+#     at allocateCreditToSales (file:///C:/Users/T480s/Desktop/camet_erp/backend/helpers/adjustmentHelper.js:82:20)
+#     at async finishAdjustmentEdit (file:///C:/Users/T480s/Desktop/camet_erp/backend/helpers/adjustmentHelper.js:165:27)
+#     at async editCreditNote (file:///C:/Users/T480s/Desktop/camet_erp/backend/controllers/creditNoteController.js:404:5)
+#     at async TestContext.<anonymous> (file:///C:/Users/T480s/Desktop/camet_erp/backend/tests/adjustment.test.js:225:2)
+#     at async Test.run (node:internal/test_runner/test:980:9)
+#     at async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+# doc {
+#   series: [
+#     {
+#       _id: '6b376dc8d88dbb0f05d33fc9',
+#       lastUsedNumber: 1,
+#       prefix: 'S-'
+#     }
+#   ]
+# }
+# doc 6b376dc8d88dbb0f05d33fc2 sales 6b376dc8d88dbb0f05d33fc9
+# companyid in the formattolocatedatedd 6b376dc8d88dbb0f05d33fc2
+# doneeeeeeeeeeeeee
+# hasPaymentSplittingData false
+# === updateTallyData called ===
+# party.partyType: party
+# finalOutstandingAmount (valueToUpdateInTally): 200
+# hasPaymentSplittingData: false
+# party.partyType: party
+# ✅ ENTERING PARTY TYPE CONDITION
+# create outstanding for bill_no: S-01
+# 📝 Bill Data to upsert: {
+#   "Primary_user_id": "6b376dc8d88dbb0f05d33fc3",
+#   "bill_no": "S-01",
+#   "billId": "6b376dc8d88dbb0f05d33fc7",
+#   "cmp_id": "6b376dc8d88dbb0f05d33fc2",
+#   "party_id": "6b376dc8d88dbb0f05d33fc4",
+#   "accountGroup": "6b376dc8d88dbb0f05d33fcb",
+#   "bill_amount": 200,
+#   "bill_date": "2026-10-22T00:00:00.000Z",
+#   "bill_due_date": "2026-10-22T00:00:00.000Z",
+#   "bill_pending_amt": 200,
+#   "party_name": "Customer",
+#   "user_id": "123",
+#   "source": "sales",
+#   "classification": "Dr"
+# }
+# ✅ TallyData upserted successfully: {
+#   _id: new ObjectId('6b376dc8d88dbb0f05d33fc8'),
+#   cmp_id: '6b376dc8d88dbb0f05d33fc2',
+#   Primary_user_id: new ObjectId('6b376dc8d88dbb0f05d33fc3'),
+#   adjustmentAmount: 0,
+#   billId: '6b376dc8d88dbb0f05d33fc7',
+#   source: 'sales',
+#   bill_pending_amt: 200,
+#   save: [AsyncFunction: save],
+#   bill_no: 'S-01',
+#   party_id: new ObjectId('6b376dc8d88dbb0f05d33fc4'),
+#   accountGroup: new ObjectId('6b376dc8d88dbb0f05d33fcb'),
+#   subGroup: undefined,
+#   bill_amount: 200,
+#   bill_date: 2026-10-22T00:00:00.000Z,
+#   bill_due_date: 2026-10-22T00:00:00.000Z,
+#   email: undefined,
+#   mobile_no: undefined,
+#   party_name: 'Customer',
+#   user_id: '123',
+#   classification: 'Dr'
+# }
+# doc {
+#   series: [
+#     {
+#       _id: '6b376dc8d88dbb0f05d33fd4',
+#       lastUsedNumber: 1,
+#       prefix: 'S-'
+#     }
+#   ]
+# }
+# doc 6b376dc8d88dbb0f05d33fcd sales 6b376dc8d88dbb0f05d33fd4
+# companyid in the formattolocatedatedd 6b376dc8d88dbb0f05d33fcd
+# doneeeeeeeeeeeeee
+# hasPaymentSplittingData false
+# === updateTallyData called ===
+# party.partyType: party
+# finalOutstandingAmount (valueToUpdateInTally): 200
+# hasPaymentSplittingData: false
+# party.partyType: party
+# ✅ ENTERING PARTY TYPE CONDITION
+# create outstanding for bill_no: S-01
+# 📝 Bill Data to upsert: {
+#   "Primary_user_id": "6b376dc8d88dbb0f05d33fce",
+#   "bill_no": "S-01",
+#   "billId": "6b376dc8d88dbb0f05d33fd2",
+#   "cmp_id": "6b376dc8d88dbb0f05d33fcd",
+#   "party_id": "6b376dc8d88dbb0f05d33fcf",
+#   "accountGroup": "6b376dc8d88dbb0f05d33fd6",
+#   "bill_amount": 200,
+#   "bill_date": "2026-10-22T00:00:00.000Z",
+#   "bill_due_date": "2026-10-22T00:00:00.000Z",
+#   "bill_pending_amt": 200,
+#   "party_name": "Customer",
+#   "user_id": "123",
+#   "source": "sales",
+#   "classification": "Dr"
+# }
+# ✅ TallyData upserted successfully: {
+#   _id: new ObjectId('6b376dc8d88dbb0f05d33fd3'),
+#   cmp_id: '6b376dc8d88dbb0f05d33fcd',
+#   Primary_user_id: new ObjectId('6b376dc8d88dbb0f05d33fce'),
+#   adjustmentAmount: 0,
+#   billId: '6b376dc8d88dbb0f05d33fd2',
+#   source: 'sales',
+#   bill_pending_amt: 200,
+#   save: [AsyncFunction: save],
+#   bill_no: 'S-01',
+#   party_id: new ObjectId('6b376dc8d88dbb0f05d33fcf'),
+#   accountGroup: new ObjectId('6b376dc8d88dbb0f05d33fd6'),
+#   subGroup: undefined,
+#   bill_amount: 200,
+#   bill_date: 2026-10-22T00:00:00.000Z,
+#   bill_due_date: 2026-10-22T00:00:00.000Z,
+#   email: undefined,
+#   mobile_no: undefined,
+#   party_name: 'Customer',
+#   user_id: '123',
+#   classification: 'Dr'
+# }
+# Subtest: partial sale
+ok 1 - partial sale
+  ---
+  duration_ms: 14.0145
+  ...
+# Subtest: equal amounts
+ok 2 - equal amounts
+  ---
+  duration_ms: 3.0145
+  ...
+# Subtest: excess credit
+ok 3 - excess credit
+  ---
+  duration_ms: 1.9755
+  ...
+# Subtest: multiple sales
+ok 4 - multiple sales
+  ---
+  duration_ms: 4.398
+  ...
+# Subtest: paid sale
+ok 5 - paid sale
+  ---
+  duration_ms: 1.856
+  ...
+# Subtest: duplicate sale selection allocates once
+ok 6 - duplicate sale selection allocates once
+  ---
+  duration_ms: 1.3329
+  ...
+# Subtest: unrelated or cancelled selected sale is rejected
+ok 7 - unrelated or cancelled selected sale is rejected
+  ---
+  duration_ms: 3.2626
+  ...
+# Subtest: standalone credit note leaves both balances open without a selection
+ok 8 - standalone credit note leaves both balances open without a selection
+  ---
+  duration_ms: 1.3251
+  ...
+# Subtest: sale cancellation restores both sides exactly once
+ok 9 - sale cancellation restores both sides exactly once
+  ---
+  duration_ms: 5.7474
+  ...
+# Subtest: credit note cancellation restores both sides exactly once
+ok 10 - credit note cancellation restores both sides exactly once
+  ---
+  duration_ms: 9.9653
+  ...
+# Subtest: receipt and payment equations preserve adjustments on either side
+ok 11 - receipt and payment equations preserve adjustments on either side
+  ---
+  duration_ms: 2.7789
+  ...
+# Subtest: active adjustments allow edits
+ok 12 - active adjustments allow edits
+  ---
+  duration_ms: 1.1182
+  ...
+# Subtest: receipt and payment writes keep adjustment balance
+ok 13 - receipt and payment writes keep adjustment balance
+  ---
+  duration_ms: 10.8431
+  ...
+# Subtest: sales edit to 30 recalculates and preserves history
+ok 14 - sales edit to 30 recalculates and preserves history
+  ---
+  duration_ms: 4.7122
+  ...
+# Subtest: sales edit to 150 recalculates and preserves history
+ok 15 - sales edit to 150 recalculates and preserves history
+  ---
+  duration_ms: 2.5972
+  ...
+# Subtest: creditNote edit to 20 recalculates and preserves history
+ok 16 - creditNote edit to 20 recalculates and preserves history
+  ---
+  duration_ms: 2.3865
+  ...
+# Subtest: creditNote edit to 120 recalculates and preserves history
+ok 17 - creditNote edit to 120 recalculates and preserves history
+  ---
+  duration_ms: 2.1074
+  ...
+# Subtest: credit note edit redistributes in oldest-sale order
+ok 18 - credit note edit redistributes in oldest-sale order
+  ---
+  duration_ms: 4.7454
+  ...
+# Subtest: sale reduction retains surplus without adjusting another invoice
+ok 19 - sale reduction retains surplus without adjusting another invoice
+  ---
+  duration_ms: 6.6848
+  ...
+# Subtest: zero amount edit releases allocation without leaving an active pair
+ok 20 - zero amount edit releases allocation without leaving an active pair
+  ---
+  duration_ms: 2.8148
+  ...
+# Subtest: sale increase uses available credit from all three linked notes
+ok 21 - sale increase uses available credit from all three linked notes
+  ---
+  duration_ms: 6.831
+  ...
+# Subtest: sales edit transaction updates both balances before commit
+ok 22 - sales edit transaction updates both balances before commit
+  ---
+  duration_ms: 102.0725
+  ...
+# Subtest: sales edit transaction aborts on allocation failure
+ok 23 - sales edit transaction aborts on allocation failure
+  ---
+  duration_ms: 6.7491
+  ...
+# Subtest: creditNote edit transaction updates both balances before commit
+ok 24 - creditNote edit transaction updates both balances before commit
+  ---
+  duration_ms: 11.4868
+  ...
+# Subtest: creditNote edit transaction aborts on allocation failure
+ok 25 - creditNote edit transaction aborts on allocation failure
+  ---
+  duration_ms: 6.6071
+  ...
+# Subtest: changing customer releases old links without applying another customer's credit
+ok 26 - changing customer releases old links without applying another customer's credit
+  ---
+  duration_ms: 4.2269
+  ...
+# Subtest: zero edit followed by increase reuses the reversed pair under the original unique index
+ok 27 - zero edit followed by increase reuses the reversed pair under the original unique index
+  ---
+  duration_ms: 4.4234
+  ...
+# Subtest: selected credit adjusts only the selected invoice, leaving older sales open
+ok 28 - selected credit adjusts only the selected invoice, leaving older sales open
+  ---
+  duration_ms: 1.2695
+  ...
+# Subtest: standalone note stays unallocated on edit
+ok 29 - standalone note stays unallocated on edit
+  ---
+  duration_ms: 0.9478
+  ...
+# Subtest: standalone sale of 150 does not consume earlier credit
+ok 30 - standalone sale of 150 does not consume earlier credit
+  ---
+  duration_ms: 0.5766
+  ...
+# Subtest: standalone sale of 200 does not consume earlier credit
+ok 31 - standalone sale of 200 does not consume earlier credit
+  ---
+  duration_ms: 0.4065
+  ...
+# Subtest: standalone sale of 250 does not consume earlier credit
+ok 32 - standalone sale of 250 does not consume earlier credit
+  ---
+  duration_ms: 0.3423
+  ...
+# Subtest: paid, cash, and non-sales documents never consume customer credit
+ok 33 - paid, cash, and non-sales documents never consume customer credit
+  ---
+  duration_ms: 4.5209
+  ...
+# Subtest: standalone sale leaves earlier credit untouched even when adjustment storage would fail: false
+ok 34 - standalone sale leaves earlier credit untouched even when adjustment storage would fail: false
+  ---
+  duration_ms: 69.3621
+  ...
+# Subtest: standalone sale leaves earlier credit untouched even when adjustment storage would fail: true
+ok 35 - standalone sale leaves earlier credit untouched even when adjustment storage would fail: true
+  ---
+  duration_ms: 7.7214
+  ...
+# Subtest: source-aware credit only adjusts each invoice by its own remaining returned amount
+ok 36 - source-aware credit only adjusts each invoice by its own remaining returned amount
+  ---
+  duration_ms: 1.9024
+  ...
+# Subtest: paid source surplus cannot settle another selected invoice or be reapplied twice
+ok 37 - paid source surplus cannot settle another selected invoice or be reapplied twice
+  ---
+  duration_ms: 3.5986
+  ...
+# Starters dsssssssss
+# Existing item: { category: 'Whisky', under: 'bar', image_key: 'gin' }
+# Update result: { matchedCount: 1, modifiedCount: 1 }
+# Subtest: Category schema retains legacy contracts and defaults images to null
+ok 38 - Category schema retains legacy contracts and defaults images to null
+  ---
+  duration_ms: 34.368
+  ...
+# Subtest: ERP category endpoint blocks referenced Bar and Food categories
+ok 39 - ERP category endpoint blocks referenced Bar and Food categories
+  ---
+  duration_ms: 5.0979
+  ...
+# Subtest: Hotel and other ERP master deletion behavior remains unchanged
+ok 40 - Hotel and other ERP master deletion behavior remains unchanged
+  ---
+  duration_ms: 1.0042
+  ...
+# Subtest: legacy ERP creation and rename retain their payloads and preserve a stored image
+ok 41 - legacy ERP creation and rename retain their payloads and preserve a stored image
+  ---
+  duration_ms: 17.3516
+  ...
+# Subtest: sale review preserves 10 sold and exposes 6 returned / 4 available without changing the invoice
+ok 42 - sale review preserves 10 sold and exposes 6 returned / 4 available without changing the invoice
+  ---
+  duration_ms: 6.9511
+  ...
+# Subtest: cancelled credit notes release the return quantity and customer/company scope is enforced
+ok 43 - cancelled credit notes release the return quantity and customer/company scope is enforced
+  ---
+  duration_ms: 1.1264
+  ...
+# Subtest: 10 already returned produces zero remaining, never a negative balance
+ok 44 - 10 already returned produces zero remaining, never a negative balance
+  ---
+  duration_ms: 0.6541
+  ...
+# Subtest: returns are deducted once across duplicate product rows
+ok 45 - returns are deducted once across duplicate product rows
+  ---
+  duration_ms: 0.8891
+  ...
+# Subtest: standalone credit-note save rejects 6 when only 4 remain, and accepts 4
+ok 46 - standalone credit-note save rejects 6 when only 4 remain, and accepts 4
+  ---
+  duration_ms: 4.7463
+  ...
+# Subtest: return allocation metadata survives credit-note model serialization
+ok 47 - return allocation metadata survives credit-note model serialization
+  ---
+  duration_ms: 47.9834
+  ...
+# Subtest: saving rejects stale or forged displayed available quantities
+ok 48 - saving rejects stale or forged displayed available quantities
+  ---
+  duration_ms: 3.3887
+  ...
+# Subtest: pricing variants add stock once with combined billed and actual quantities
+ok 49 - pricing variants add stock once with combined billed and actual quantities
+  ---
+  duration_ms: 3.8124
+  ...
+# Subtest: different destinations remain separate and disabled rows do not affect stock
+ok 50 - different destinations remain separate and disabled rows do not affect stock
+  ---
+  duration_ms: 0.622
+  ...
+# Subtest: saved Mongoose items retain product IDs, stock flags and quantities
+ok 51 - saved Mongoose items retain product IDs, stock flags and quantities
+  ---
+  duration_ms: 38.3776
+  ...
+# Subtest: missing product identity is rejected before any stock lookup
+ok 52 - missing product identity is rejected before any stock lookup
+  ---
+  duration_ms: 1.2822
+  ...
+# Subtest: debit note saves, edits and cancels all pricing variants without losing stock quantities
+ok 53 - debit note saves, edits and cancels all pricing variants without losing stock quantities
+  ---
+  duration_ms: 7.5253
+  ...
+# false false false
+# Subtest: legacy series create works without stored optional defaults
+ok 54 - legacy series create works without stored optional defaults
+  ---
+  duration_ms: 7044.2776
+  ...
+# false false false
+# Subtest: legacy series create rejects a concurrent counter change
+ok 55 - legacy series create rejects a concurrent counter change
+  ---
+  duration_ms: 84.6585
+  ...
+# Subtest: legacy series edit works without stored optional defaults
+ok 56 - legacy series edit works without stored optional defaults
+  ---
+  duration_ms: 37.859
+  ...
+# Subtest: legacy series edit rejects a concurrent counter change
+ok 57 - legacy series edit rejects a concurrent counter change
+  ---
+  duration_ms: 26.4466
+  ...
+# Subtest: legacy series select works without stored optional defaults
+ok 58 - legacy series select works without stored optional defaults
+  ---
+  duration_ms: 29.5903
+  ...
+# Subtest: legacy series select rejects a concurrent counter change
+ok 59 - legacy series select rejects a concurrent counter change
+  ---
+  duration_ms: 44.6226
+  ...
+# Subtest: company defaults include KOT and BOT, are repeatable and do not reset issued counters
+ok 60 - company defaults include KOT and BOT, are repeatable and do not reset issued counters
+  ---
+  duration_ms: 297.2453
+  ...
+# Subtest: repairs a missing default and voucher type while retaining custom current series and other companies
+ok 61 - repairs a missing default and voucher type while retaining custom current series and other companies
+  ---
+  duration_ms: 310.8499
+  ...
+# Subtest: ERP rejects deleting seeded default KOT and BOT series
+ok 62 - ERP rejects deleting seeded default KOT and BOT series
+  ---
+  duration_ms: 113.0429
+  ...
+# Subtest: booking: room picker blocks 22–24 and allows arrival on 25
+ok 63 - booking: room picker blocks 22–24 and allows arrival on 25
+  ---
+  duration_ms: 23.8978
+  ...
+# Subtest: check-in: room picker blocks 22–24 and allows arrival on 25
+ok 64 - check-in: room picker blocks 22–24 and allows arrival on 25
+  ---
+  duration_ms: 3.4713
+  ...
+# Subtest: dashboard clears stored 'booked' on checkout day
+ok 65 - dashboard clears stored 'booked' on checkout day
+  ---
+  duration_ms: 4.7332
+  ...
+# Subtest: dashboard clears stored 'booking' on checkout day
+ok 66 - dashboard clears stored 'booking' on checkout day
+  ---
+  duration_ms: 5.5897
+  ...
+# Subtest: cancelled bookings release rooms in the picker and dashboard
+ok 67 - cancelled bookings release rooms in the picker and dashboard
+  ---
+  duration_ms: 1.432
+  ...
+# Subtest: dashboard preserves 'dirty' when no booking overlaps
+ok 68 - dashboard preserves 'dirty' when no booking overlaps
+  ---
+  duration_ms: 2.9931
+  ...
+# Subtest: dashboard preserves 'blocked' when no booking overlaps
+ok 69 - dashboard preserves 'blocked' when no booking overlaps
+  ---
+  duration_ms: 0.8105
+  ...
+# Subtest: dashboard preserves 'household' when no booking overlaps
+ok 70 - dashboard preserves 'household' when no booking overlaps
+  ---
+  duration_ms: 2.8067
+  ...
+# Subtest: party purchases query is scoped to company, owner and customer, excludes cancelled purchases and paginates
+ok 71 - party purchases query is scoped to company, owner and customer, excludes cancelled purchases and paginates
+  ---
+  duration_ms: 6.7667
+  ...
+# Subtest: unassigned account cannot inspect party purchases
+ok 72 - unassigned account cannot inspect party purchases
+  ---
+  duration_ms: 0.8503
+  ...
+# Subtest: invalid party identifier is rejected
+ok 73 - invalid party identifier is rejected
+  ---
+  duration_ms: 0.4965
+  ...
+# Subtest: organization-array assignment allows access with empty configurations
+ok 74 - organization-array assignment allows access with empty configurations
+  ---
+  duration_ms: 1.7261
+  ...
+# Subtest: another organization assignment does not allow access
+ok 75 - another organization assignment does not allow access
+  ---
+  duration_ms: 1.126
+  ...
+# Subtest: assignment cannot bypass company ownership or blocked-company check
+ok 76 - assignment cannot bypass company ownership or blocked-company check
+  ---
+  duration_ms: 0.9004
+  ...
+# Subtest: party sales query is scoped to company, owner and customer, excludes cancelled sales and paginates
+ok 77 - party sales query is scoped to company, owner and customer, excludes cancelled sales and paginates
+  ---
+  duration_ms: 8.2874
+  ...
+# Subtest: unassigned account cannot inspect party sales
+ok 78 - unassigned account cannot inspect party sales
+  ---
+  duration_ms: 0.983
+  ...
+# Subtest: invalid party identifier is rejected
+ok 79 - invalid party identifier is rejected
+  ---
+  duration_ms: 0.7674
+  ...
+# Subtest: organization-array assignment allows access with empty configurations
+ok 80 - organization-array assignment allows access with empty configurations
+  ---
+  duration_ms: 2.4324
+  ...
+# Subtest: another organization assignment does not allow access
+ok 81 - another organization assignment does not allow access
+  ---
+  duration_ms: 1.2234
+  ...
+# Subtest: assignment cannot bypass company ownership or blocked-company check
+ok 82 - assignment cannot bypass company ownership or blocked-company check
+  ---
+  duration_ms: 1.015
+  ...
+# sorceeeee null
+# sorceeeee null
+# sorceeeee null
+# Error in getting bank and cash sources: Error: database unavailable
+#     at Object.select (file:///C:/Users/T480s/Desktop/camet_erp/backend/tests/paymentSources.test.js:21:58)
+#     at getBankAndCashSources (file:///C:/Users/T480s/Desktop/camet_erp/backend/controllers/secondaryUserController.js:1710:12)
+#     at TestContext.<anonymous> (file:///C:/Users/T480s/Desktop/camet_erp/backend/tests/paymentSources.test.js:21:120)
+#     at Test.runInAsyncScope (node:async_hooks:211:14)
+#     at Test.run (node:internal/test_runner/test:979:25)
+#     at Test.processPendingSubtests (node:internal/test_runner/test:677:18)
+#     at Test.postRun (node:internal/test_runner/test:1090:19)
+#     at Test.run (node:internal/test_runner/test:1018:12)
+#     at async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+# Subtest: cash/bank loader includes local ledgers without import IDs and scopes company/owner
+ok 83 - cash/bank loader includes local ledgers without import IDs and scopes company/owner
+  ---
+  duration_ms: 10.1915
+  ...
+# Subtest: company without payment ledgers returns explicit empty lists
+ok 84 - company without payment ledgers returns explicit empty lists
+  ---
+  duration_ms: 3.5493
+  ...
+# Subtest: payment source loading failures return errors rather than empty success
+ok 85 - payment source loading failures return errors rather than empty success
+  ---
+  duration_ms: 4.2799
+  ...
+# Existing item: {
+#   priceLevelType: 'general',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   pricelevel: 'Evening',
+#   cmp_id: new ObjectId('6b376dc6206d080c9f4ad161'),
+#   Primary_user_id: new ObjectId('6b376dc6206d080c9f4ad162'),
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad16a')
+# }
+# PriceLevel update fields: { pricelevel: 'Renamed', dineIn: 'enabled' }
+# Update result: { matchedCount: 1, modifiedCount: 1 }
+# Existing item: {
+#   priceLevelType: 'general',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   pricelevel: 'Evening',
+#   cmp_id: new ObjectId('6b376dc6206d080c9f4ad161'),
+#   Primary_user_id: new ObjectId('6b376dc6206d080c9f4ad162'),
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad16a')
+# }
+# PriceLevel update fields: {
+#   happyHour: {
+#     enabled: true,
+#     daysOfWeek: [ 0, 6 ],
+#     startTime: '16:00',
+#     endTime: '19:00'
+#   }
+# }
+# Update result: { matchedCount: 1, modifiedCount: 1 }
+# Existing item: {
+#   priceLevelType: 'general',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   pricelevel: 'Evening',
+#   cmp_id: new ObjectId('6b376dc6206d080c9f4ad161'),
+#   Primary_user_id: new ObjectId('6b376dc6206d080c9f4ad162'),
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad16a')
+# }
+# PriceLevel update fields: {
+#   happyHour: {
+#     enabled: false,
+#     daysOfWeek: [ 0, 6 ],
+#     startTime: '16:00',
+#     endTime: '18:00'
+#   }
+# }
+# Update result: { matchedCount: 1, modifiedCount: 1 }
+# Existing item: {
+#   priceLevelType: 'general',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad16c')
+# }
+# Existing item: {
+#   priceLevelType: 'general',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad16e')
+# }
+# Existing item: {
+#   priceLevelType: 'general',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad170')
+# }
+# Existing item: {
+#   priceLevelType: 'general',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad172')
+# }
+# Existing item: {
+#   priceLevelType: 'general',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad174')
+# }
+# Existing item: {
+#   priceLevelType: 'general',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad176')
+# }
+# Existing item: {
+#   priceLevelType: 'general',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad178')
+# }
+# Existing item: {
+#   priceLevelType: 'general',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad17a')
+# }
+# Existing item: {
+#   priceLevelType: 'general',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad17c')
+# }
+# Existing item: {
+#   priceLevelType: 'general',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad17e')
+# }
+# Existing item: {
+#   priceLevelType: 'general',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad180')
+# }
+# Existing item: {
+#   priceLevelType: 'general',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad182')
+# }
+# Existing item: {
+#   priceLevelType: 'general',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad184')
+# }
+# Existing item: {
+#   priceLevelType: 'bar',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   pricelevel: 'Rates',
+#   cmp_id: new ObjectId('6b376dc6206d080c9f4ad161'),
+#   Primary_user_id: new ObjectId('6b376dc6206d080c9f4ad162'),
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad18b')
+# }
+# PriceLevel update fields: { godownMappings: [], priceLevelType: 'general' }
+# Update result: { matchedCount: 1, modifiedCount: 1 }
+# Existing item: {
+#   priceLevelType: 'bar',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   pricelevel: 'Rates',
+#   cmp_id: new ObjectId('6b376dc6206d080c9f4ad161'),
+#   Primary_user_id: new ObjectId('6b376dc6206d080c9f4ad162'),
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad18b')
+# }
+# PriceLevel update fields: {
+#   godownMappings: [
+#     {
+#       productType: 'beverage',
+#       godownId: new ObjectId('6b376dc6206d080c9f4ad163')
+#     }
+#   ],
+#   priceLevelType: 'bar'
+# }
+# Update result: { matchedCount: 1, modifiedCount: 1 }
+# Existing item: {
+#   priceLevelType: 'bar',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   pricelevel: 'Rates',
+#   cmp_id: new ObjectId('6b376dc6206d080c9f4ad161'),
+#   Primary_user_id: new ObjectId('6b376dc6206d080c9f4ad162'),
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad18b')
+# }
+# PriceLevel update fields: {
+#   godownMappings: [
+#     {
+#       productType: 'food',
+#       godownId: new ObjectId('6b376dc6206d080c9f4ad163')
+#     }
+#   ],
+#   priceLevelType: 'restaurant'
+# }
+# Update result: { matchedCount: 1, modifiedCount: 1 }
+# Existing item: {
+#   priceLevelType: 'bar',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   pricelevel: 'Rates',
+#   cmp_id: new ObjectId('6b376dc6206d080c9f4ad161'),
+#   Primary_user_id: new ObjectId('6b376dc6206d080c9f4ad162'),
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad18b')
+# }
+# PriceLevel update fields: {
+#   godownMappings: [
+#     {
+#       productType: 'beverage',
+#       godownId: new ObjectId('6b376dc6206d080c9f4ad163')
+#     },
+#     {
+#       productType: 'food',
+#       godownId: new ObjectId('6b376dc6206d080c9f4ad163')
+#     }
+#   ],
+#   priceLevelType: 'bar_and_restaurant'
+# }
+# Update result: { matchedCount: 1, modifiedCount: 1 }
+# Existing item: {
+#   priceLevelType: 'bar',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   pricelevel: 'Rates',
+#   cmp_id: new ObjectId('6b376dc6206d080c9f4ad161'),
+#   Primary_user_id: new ObjectId('6b376dc6206d080c9f4ad162'),
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad18b')
+# }
+# PriceLevel update fields: { pricelevel: 'Renamed' }
+# Update result: { matchedCount: 1, modifiedCount: 1 }
+# Existing item: {
+#   priceLevelType: 'bar',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad195')
+# }
+# Existing item: {
+#   priceLevelType: 'bar',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad197')
+# }
+# Existing item: {
+#   priceLevelType: 'bar',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad199')
+# }
+# Existing item: {
+#   priceLevelType: 'bar',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad19b')
+# }
+# Existing item: {
+#   priceLevelType: 'bar',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad19d')
+# }
+# Existing item: {
+#   priceLevelType: 'bar',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad19f')
+# }
+# Existing item: {
+#   priceLevelType: 'bar',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad1a1')
+# }
+# Existing item: {
+#   priceLevelType: 'bar',
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad1a3')
+# }
+# Existing item: {
+#   priceLevelType: 'bar_and_restaurant',
+#   godownMappings: [
+#     {
+#       productType: 'beverage',
+#       godownId: new ObjectId('6b376dc6206d080c9f4ad163')
+#     },
+#     {
+#       productType: 'food',
+#       godownId: new ObjectId('6b376dc6206d080c9f4ad163')
+#     }
+#   ],
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   pricelevel: 'Shared',
+#   cmp_id: new ObjectId('6b376dc6206d080c9f4ad161'),
+#   Primary_user_id: new ObjectId('6b376dc6206d080c9f4ad162'),
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad1a4')
+# }
+# PriceLevel update fields: {
+#   happyHour: {
+#     enabled: true,
+#     daysOfWeek: [ 0, 6 ],
+#     startTime: '16:00',
+#     endTime: '19:00'
+#   }
+# }
+# Update result: { matchedCount: 1, modifiedCount: 1 }
+# Existing item: {
+#   priceLevelType: 'bar_and_restaurant',
+#   godownMappings: [
+#     {
+#       productType: 'beverage',
+#       godownId: new ObjectId('6b376dc6206d080c9f4ad163')
+#     },
+#     {
+#       productType: 'food',
+#       godownId: new ObjectId('6b376dc6206d080c9f4ad163')
+#     }
+#   ],
+#   happyHour: {
+#     enabled: true,
+#     startTime: '16:00',
+#     endTime: '18:00',
+#     daysOfWeek: [ 0, 6 ]
+#   },
+#   pricelevel: 'Shared',
+#   cmp_id: new ObjectId('6b376dc6206d080c9f4ad161'),
+#   Primary_user_id: new ObjectId('6b376dc6206d080c9f4ad162'),
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dc6206d080c9f4ad1a4')
+# }
+# PriceLevel update fields: {
+#   happyHour: {
+#     enabled: false,
+#     daysOfWeek: [ 0, 6 ],
+#     startTime: '16:00',
+#     endTime: '18:00'
+#   }
+# }
+# Update result: { matchedCount: 1, modifiedCount: 1 }
+# Subtest: PriceLevel defaults Happy Hour off and retains legacy service flags
+ok 86 - PriceLevel defaults Happy Hour off and retains legacy service flags
+  ---
+  duration_ms: 37.1337
+  ...
+# Subtest: ERP create supports Happy Hour and legacy payloads with original service flags
+ok 87 - ERP create supports Happy Hour and legacy payloads with original service flags
+  ---
+  duration_ms: 8.833
+  ...
+# Subtest: ERP edit preserves omitted configuration and merges partial updates in company scope
+ok 88 - ERP edit preserves omitted configuration and merges partial updates in company scope
+  ---
+  duration_ms: 22.7388
+  ...
+# Subtest: ERP rejects malformed Happy Hour before writes on create and edit
+ok 89 - ERP rejects malformed Happy Hour before writes on create and edit
+  ---
+  duration_ms: 37.1964
+  ...
+# Subtest: ERP read returns Happy Hour and delete retains company filtering
+ok 90 - ERP read returns Happy Hour and delete retains company filtering
+  ---
+  duration_ms: 2.7812
+  ...
+# Subtest: ERP type defaults, enum validation and explicit module list filters
+ok 91 - ERP type defaults, enum validation and explicit module list filters
+  ---
+  duration_ms: 10.8486
+  ...
+# Subtest: ERP create and edit support every module and preserve omitted type and Happy Hour
+ok 92 - ERP create and edit support every module and preserve omitted type and Happy Hour
+  ---
+  duration_ms: 19.4381
+  ...
+# Subtest: ERP rejects invalid types without writing data
+ok 93 - ERP rejects invalid types without writing data
+  ---
+  duration_ms: 14.5756
+  ...
+# Subtest: ERP shared levels preserve one ID and support Happy Hour create, partial edit and disable
+ok 94 - ERP shared levels preserve one ID and support Happy Hour create, partial edit and disable
+  ---
+  duration_ms: 7.6454
+  ...
+# { orgId: '6b376dcd4b34633c3d071dd8' }
+# { under: 'restaurant' }
+# { orgId: '6b376dcd4b34633c3d071dd8' }
+# { under: 'bar' }
+# { orgId: '6b376dcd4b34633c3d071dd8' }
+# { under: undefined }
+# { orgId: '6b376dcd4b34633c3d071dd8' }
+# { under: 'hotel' }
+# [] priceLevelsResult
+# Subtest: type filters accept only the enum and General includes missing fields
+ok 95 - type filters accept only the enum and General includes missing fields
+  ---
+  duration_ms: 6.9225
+  ...
+# Subtest: voucher filters default to General and retain company filtering
+ok 96 - voucher filters default to General and retain company filtering
+  ---
+  duration_ms: 5.2147
+  ...
+# Subtest: getAllSubDetails scopes pricing selections to the requested module
+ok 97 - getAllSubDetails scopes pricing selections to the requested module
+  ---
+  duration_ms: 3.8393
+  ...
+# Subtest: getAllSubDetailsBasedUnder scopes pricing selections to the requested module
+ok 98 - getAllSubDetailsBasedUnder scopes pricing selections to the requested module
+  ---
+  duration_ms: 8.4783
+  ...
+# Subtest: allocation pricing selections retain company and owner scope and exclude module types
+ok 99 - allocation pricing selections retain company and owner scope and exclude module types
+  ---
+  duration_ms: 3.0234
+  ...
+# Subtest: additional details exclude module levels from product snapshots
+ok 100 - additional details exclude module levels from product snapshots
+  ---
+  duration_ms: 2.3357
+  ...
+# Subtest: additional details exclude module levels from user allocations
+ok 101 - additional details exclude module levels from user allocations
+  ---
+  duration_ms: 1.0608
+  ...
+# pricelevel added By Test  (6b376dccdf69a5c065eb6af8) company at standard time 2027-01-01T09:11:40.131Z and indian time 01/01/2027, 02:41:40 pm
+# pricelevel response { success: 1, failed: 0, skipped: 0 }
+# pricelevel added By Test  (6b376dccdf69a5c065eb6af8) company at standard time 2027-01-01T09:11:40.274Z and indian time 01/01/2027, 02:41:40 pm
+# pricelevel response { success: 1, failed: 0, skipped: 0 }
+# pricelevel added By Test  (6b376dccdf69a5c065eb6af8) company at standard time 2027-01-01T09:11:40.285Z and indian time 01/01/2027, 02:41:40 pm
+# pricelevel response { success: 1, failed: 0, skipped: 0 }
+# pricelevel added By Test  (6b376dccdf69a5c065eb6af8) company at standard time 2027-01-01T09:11:40.291Z and indian time 01/01/2027, 02:41:40 pm
+# pricelevel response { success: 1, failed: 0, skipped: 0 }
+# pricelevel added By Test  (6b376dccdf69a5c065eb6af8) company at standard time 2027-01-01T09:11:40.295Z and indian time 01/01/2027, 02:41:40 pm
+# pricelevel response { success: 1, failed: 0, skipped: 0 }
+# pricelevel response { success: 0, failed: 1, skipped: 0 }
+# pricelevel added By Test  (6b376dccdf69a5c065eb6af8) company at standard time 2027-01-01T09:11:40.301Z and indian time 01/01/2027, 02:41:40 pm
+# pricelevel added By Test  (6b376dccdf69a5c065eb6af8) company at standard time 2027-01-01T09:11:40.308Z and indian time 01/01/2027, 02:41:40 pm
+# pricelevel response { success: 1, failed: 0, skipped: 0 }
+# pricelevel response { success: 0, failed: 1, skipped: 0 }
+# pricelevel added By Test  (6b376dccdf69a5c065eb6af8) company at standard time 2027-01-01T09:11:40.315Z and indian time 01/01/2027, 02:41:40 pm
+# pricelevel added By Test  (6b376dccdf69a5c065eb6af8) company at standard time 2027-01-01T09:11:40.330Z and indian time 01/01/2027, 02:41:40 pm
+# pricelevel response { success: 1, failed: 0, skipped: 0 }
+# Subtest: Tally module creates validate type and default omitted types to General
+ok 102 - Tally module creates validate type and default omitted types to General
+  ---
+  duration_ms: 181.9216
+  ...
+# Subtest: Tally updates preserve omitted types and validate supplied types before writes
+ok 103 - Tally updates preserve omitted types and validate supplied types before writes
+  ---
+  duration_ms: 10.5596
+  ...
+# Subtest: Tally general price mapping excludes module levels in company and owner scope
+ok 104 - Tally general price mapping excludes module levels in company and owner scope
+  ---
+  duration_ms: 3.4746
+  ...
+# Subtest: typed Tally shared imports match the shared type and retain its ID and Happy Hour
+ok 105 - typed Tally shared imports match the shared type and retain its ID and Happy Hour
+  ---
+  duration_ms: 13.3646
+  ...
+# Subtest: legacy and unit-only schema validation supports decimals, zero and null Happy Hour
+ok 106 - legacy and unit-only schema validation supports decimals, zero and null Happy Hour
+  ---
+  duration_ms: 6368.9851
+  ...
+# Subtest: ERP create accepts new fields and the selected base-unit contract
+ok 107 - ERP create accepts new fields and the selected base-unit contract
+  ---
+  duration_ms: 150.2337
+  ...
+# Subtest: legacy ERP edits preserve omitted metadata, conversions, stock and nested prices
+ok 108 - legacy ERP edits preserve omitted metadata, conversions, stock and nested prices
+  ---
+  duration_ms: 167.117
+  ...
+# Subtest: unit price patches preserve other quantities, Happy Hour and levels; empty arrays do not erase
+ok 109 - unit price patches preserve other quantities, Happy Hour and levels; empty arrays do not erase
+  ---
+  duration_ms: 188.0076
+  ...
+# Subtest: CRUD denies another company and foreign price references without writes
+ok 110 - CRUD denies another company and foreign price references without writes
+  ---
+  duration_ms: 169.7021
+  ...
+# Subtest: restaurant create and sparse edits retain unit prices and omitted beverage flags
+ok 111 - restaurant create and sparse edits retain unit prices and omitted beverage flags
+  ---
+  duration_ms: 162.6023
+  ...
+# Subtest: Tally price imports merge into General and preserve Bar, discounts and unit prices
+ok 112 - Tally price imports merge into General and preserve Bar, discounts and unit prices
+  ---
+  duration_ms: 97.2921
+  ...
+# Product Data(base) added By Test  (6b376dd40de22ebcf0600dfe) company at standard time 2027-01-01T09:11:55.577Z and indian time 01/01/2027, 02:41:55 pm
+# Product Base Response { success: 1, failure: 0, skipped: 0, total: 1 }
+# Subtest: Tally base imports preserve omitted stock, pricing and conversion metadata
+ok 113 - Tally base imports preserve omitted stock, pricing and conversion metadata
+  ---
+  duration_ms: 129.5225
+  ...
+# Subtest: mixed-company Tally batches are rejected before any writes
+ok 114 - mixed-company Tally batches are rejected before any writes
+  ---
+  duration_ms: 83.3059
+  ...
+# PRICE LEVEL UPDATE: {
+#   priceLevelId: '6b376dd40de22ebcf0600e01',
+#   masterPriceLevel: 'Standard',
+#   oldPrice: 100,
+#   newPrice: 0,
+#   excelDefaultPrice: 0,
+#   excelDineIn: null,
+#   excelTakeaway: null,
+#   excelRoomService: null,
+#   excelDelivery: null,
+#   dineInEnabled: undefined,
+#   takeawayEnabled: undefined,
+#   roomServiceEnabled: undefined,
+#   deliveryEnabled: undefined
+# }
+# Subtest: Excel legacy rate import preserves unit prices, unrelated module levels and stock
+ok 115 - Excel legacy rate import preserves unit prices, unrelated module levels and stock
+  ---
+  duration_ms: 216.3543
+  ...
+# Subtest: versioned pricing patches reject a stale edit without erasing a concurrent serving price
+ok 116 - versioned pricing patches reject a stale edit without erasing a concurrent serving price
+  ---
+  duration_ms: 85.758
+  ...
+# Subtest: legacy documents without version or unitPrices remain editable without conversion migration
+ok 117 - legacy documents without version or unitPrices remain editable without conversion migration
+  ---
+  duration_ms: 75.3425
+  ...
+# Subtest: unit-only price levels can be appended and edited without a legacy pricerate
+ok 118 - unit-only price levels can be appended and edited without a legacy pricerate
+  ---
+  duration_ms: 92.389
+  ...
+# Subtest: malformed pricing updates are rejected without modifying persisted data
+ok 119 - malformed pricing updates are rejected without modifying persisted data
+  ---
+  duration_ms: 117.4689
+  ...
+# Subtest: changing a level reference preserves the original level instead of moving its unit prices
+ok 120 - changing a level reference preserves the original level instead of moving its unit prices
+  ---
+  duration_ms: 100.001
+  ...
+# Subtest: omitted Tally rate and discount preserve existing values while patching unit prices
+ok 121 - omitted Tally rate and discount preserve existing values while patching unit prices
+  ---
+  duration_ms: 97.5093
+  ...
+# Subtest: ERP details and deletion retain existing response contract for an authorized product
+ok 122 - ERP details and deletion retain existing response contract for an authorized product
+  ---
+  duration_ms: 76.1745
+  ...
+# PRICE LEVEL UPDATE: {
+#   priceLevelId: '6b376dd40de22ebcf0600e01',
+#   masterPriceLevel: 'Standard',
+#   oldPrice: 10,
+#   newPrice: 11,
+#   excelDefaultPrice: 11,
+#   excelDineIn: null,
+#   excelTakeaway: null,
+#   excelRoomService: null,
+#   excelDelivery: null,
+#   dineInEnabled: undefined,
+#   takeawayEnabled: undefined,
+#   roomServiceEnabled: undefined,
+#   deliveryEnabled: undefined
+# }
+# Subtest: Excel imports preserve omitted legacy discount/date fields exactly
+ok 123 - Excel imports preserve omitted legacy discount/date fields exactly
+  ---
+  duration_ms: 113.0036
+  ...
+# Subtest: legacy Product form removes missing General rows and preserves retained unitPrices and other modules
+ok 124 - legacy Product form removes missing General rows and preserves retained unitPrices and other modules
+  ---
+  duration_ms: 119.423
+  ...
+# Subtest: legacy Product empty table clears General prices while omitted table preserves everything
+ok 125 - legacy Product empty table clears General prices while omitted table preserves everything
+  ---
+  duration_ms: 82.5609
+  ...
+# Subtest: legacy restaurant form removes missing General rows while preserving nested prices and other modules
+ok 126 - legacy restaurant form removes missing General rows while preserving nested prices and other modules
+  ---
+  duration_ms: 128.2508
+  ...
+# Subtest: explicit merge mode preserves omitted General rows and accepts an empty no-op table
+ok 127 - explicit merge mode preserves omitted General rows and accepts an empty no-op table
+  ---
+  duration_ms: 97.497
+  ...
+# Subtest: invalid replacement mode and cross-company empty snapshots cannot remove prices
+ok 128 - invalid replacement mode and cross-company empty snapshots cannot remove prices
+  ---
+  duration_ms: 84.9628
+  ...
+# Subtest: HSN reference defaults null and ERP create remains optional without code-to-ID resolution
+ok 129 - HSN reference defaults null and ERP create remains optional without code-to-ID resolution
+  ---
+  duration_ms: 82.8945
+  ...
+# Subtest: ERP edits preserve HSN references with unchanged codes and clear references for code-only changes
+ok 130 - ERP edits preserve HSN references with unchanged codes and clear references for code-only changes
+  ---
+  duration_ms: 101.6181
+  ...
+# Subtest: ERP rejects supplied mismatched or foreign HSN references, accepts valid replacements
+ok 131 - ERP rejects supplied mismatched or foreign HSN references, accepts valid replacements
+  ---
+  duration_ms: 120.6393
+  ...
+# Subtest: legacy restaurant edits preserve and clear HSN references without changing tax fields
+ok 132 - legacy restaurant edits preserve and clear HSN references without changing tax fields
+  ---
+  duration_ms: 87.9781
+  ...
+# Product Data(base) added By Test  (6b376dd40de22ebcf0600dfe) company at standard time 2027-01-01T09:11:57.655Z and indian time 01/01/2027, 02:41:57 pm
+# Product Base Response { success: 1, failure: 0, skipped: 0, total: 1 }
+# Product Data(base) added By Test  (6b376dd40de22ebcf0600dfe) company at standard time 2027-01-01T09:11:57.666Z and indian time 01/01/2027, 02:41:57 pm
+# Product Base Response { success: 1, failure: 0, skipped: 0, total: 1 }
+# Product Data(base) added By Test  (6b376dd40de22ebcf0600dfe) company at standard time 2027-01-01T09:11:57.674Z and indian time 01/01/2027, 02:41:57 pm
+# Product Base Response { success: 1, failure: 0, skipped: 0, total: 1 }
+# Product Data(base) added By Test  (6b376dd40de22ebcf0600dfe) company at standard time 2027-01-01T09:11:57.692Z and indian time 01/01/2027, 02:41:57 pm
+# Product Base Response { success: 1, failure: 0, skipped: 0, total: 1 }
+# Subtest: Tally never resolves HSN references or adopts incoming IDs and clears stale references on code changes
+ok 133 - Tally never resolves HSN references or adopts incoming IDs and clears stale references on code changes
+  ---
+  duration_ms: 120.0913
+  ...
+# Subtest: Excel preserves references for unchanged HSN codes and clears them when the code changes
+ok 134 - Excel preserves references for unchanged HSN codes and clears them when the code changes
+  ---
+  duration_ms: 147.8071
+  ...
+# Subtest: shared unit-price validation accepts clears and rejects blank units, negative or nonfinite prices
+ok 135 - shared unit-price validation accepts clears and rejects blank units, negative or nonfinite prices
+  ---
+  duration_ms: 70.3987
+  ...
+# Subtest: ERP, restaurant and Tally legacy edits preserve bar prices including zero and clears
+ok 136 - ERP, restaurant and Tally legacy edits preserve bar prices including zero and clears
+  ---
+  duration_ms: 115.1426
+  ...
+# Subtest: ERP, restaurant and Tally legacy edits preserve bar_and_restaurant prices including zero and clears
+ok 137 - ERP, restaurant and Tally legacy edits preserve bar_and_restaurant prices including zero and clears
+  ---
+  duration_ms: 143.8477
+  ...
+# Existing item: {
+#   happyHour: { enabled: false, daysOfWeek: [] },
+#   _id: new ObjectId('6b376dde0de22ebcf0601a35'),
+#   priceLevelType: 'bar_and_restaurant',
+#   godownMappings: [
+#     {
+#       productType: 'beverage',
+#       godownId: new ObjectId('6b376dd40de22ebcf0600e03')
+#     },
+#     {
+#       productType: 'food',
+#       godownId: new ObjectId('6b376dd40de22ebcf0600e03')
+#     }
+#   ],
+#   pricelevel: 'Mapped Shared',
+#   cmp_id: new ObjectId('6b376dd40de22ebcf0600dfe'),
+#   Primary_user_id: new ObjectId('6b376dd40de22ebcf0600dfd'),
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   __v: 0
+# }
+# Existing item: {
+#   happyHour: { enabled: false, daysOfWeek: [] },
+#   _id: new ObjectId('6b376dde0de22ebcf0601a35'),
+#   priceLevelType: 'bar_and_restaurant',
+#   godownMappings: [
+#     {
+#       productType: 'beverage',
+#       godownId: new ObjectId('6b376dd40de22ebcf0600e03')
+#     },
+#     {
+#       productType: 'food',
+#       godownId: new ObjectId('6b376dd40de22ebcf0600e03')
+#     }
+#   ],
+#   pricelevel: 'Mapped Shared',
+#   cmp_id: new ObjectId('6b376dd40de22ebcf0600dfe'),
+#   Primary_user_id: new ObjectId('6b376dd40de22ebcf0600dfd'),
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   __v: 0
+# }
+# PriceLevel update fields: { pricelevel: 'Renamed Shared' }
+# Update result: {
+#   acknowledged: true,
+#   modifiedCount: 1,
+#   upsertedId: null,
+#   upsertedCount: 0,
+#   matchedCount: 1
+# }
+# pricelevel added By Test  (6b376dd40de22ebcf0600dfe) company at standard time 2027-01-01T09:11:58.264Z and indian time 01/01/2027, 02:41:58 pm
+# pricelevel response { success: 1, failed: 0, skipped: 0 }
+# Existing item: {
+#   happyHour: { enabled: false, daysOfWeek: [] },
+#   dineIn: '',
+#   takeaway: '',
+#   roomService: '',
+#   delivery: '',
+#   _id: new ObjectId('6b376dd40de22ebcf0600e02'),
+#   pricelevel: 'Bar',
+#   priceLevelType: 'bar',
+#   cmp_id: new ObjectId('6b376dd40de22ebcf0600dfe'),
+#   Primary_user_id: new ObjectId('6b376dd40de22ebcf0600dfd')
+# }
+# PriceLevel update fields: { pricelevel: 'Legacy rename' }
+# Update result: {
+#   acknowledged: true,
+#   modifiedCount: 1,
+#   upsertedId: null,
+#   upsertedCount: 0,
+#   matchedCount: 1
+# }
+# Subtest: ERP godown mappings validate company ownership and preserve legacy omitted mappings through ERP/Tally
+ok 138 - ERP godown mappings validate company ownership and preserve legacy omitted mappings through ERP/Tally
+  ---
+  duration_ms: 94.4597
+  ...
+# doc {
+#   series: [
+#     {
+#       _id: '6b376dcd6b1951ffd8db5bf4',
+#       lastUsedNumber: 1,
+#       widthOfNumericalPart: 4,
+#       prefix: 'PI-'
+#     }
+#   ]
+# }
+# doc 6b376dcd6b1951ffd8db5bf1 performaInvoice 6b376dcd6b1951ffd8db5bf4
+# companyid in the formattolocatedatedd 6b376dcd6b1951ffd8db5bf1
+# doneeeeeeeeeeeeee
+# companyid in the formattolocatedatedd 6b376dcd6b1951ffd8db5bf1
+# doneeeeeeeeeeeeee
+# doc {
+#   series: [
+#     {
+#       _id: '6b376dcd6b1951ffd8db5bf4',
+#       lastUsedNumber: 1,
+#       widthOfNumericalPart: 4,
+#       prefix: 'PI-'
+#     }
+#   ]
+# }
+# doc 6b376dcd6b1951ffd8db5bf1 performaInvoice 6b376dcd6b1951ffd8db5bf4
+# companyid in the formattolocatedatedd 6b376dcd6b1951ffd8db5bf1
+# doneeeeeeeeeeeeee
+# doc {
+#   series: [
+#     {
+#       _id: '6b376dcd6b1951ffd8db5bf4',
+#       lastUsedNumber: 1,
+#       widthOfNumericalPart: 4,
+#       prefix: 'PI-'
+#     }
+#   ]
+# }
+# doc 6b376dcd6b1951ffd8db5bf1 performaInvoice 6b376dcd6b1951ffd8db5bf4
+# companyid in the formattolocatedatedd 6b376dcd6b1951ffd8db5bf1
+# doneeeeeeeeeeeeee
+# Error in  createSaleRecord : Error: storage failure
+#     at model.<anonymous> (file:///C:/Users/T480s/Desktop/camet_erp/backend/tests/proformaInvoice.test.js:109:65)
+#     at Object.apply (node:internal/test_runner/mock/mock:598:20)
+#     at createSaleRecord (file:///C:/Users/T480s/Desktop/camet_erp/backend/helpers/salesHelper.js:463:32)
+#     at async saveProformaInvoice (file:///C:/Users/T480s/Desktop/camet_erp/backend/controllers/proformaInvoiceController.js:67:16)
+#     at async TestContext.<anonymous> (file:///C:/Users/T480s/Desktop/camet_erp/backend/tests/proformaInvoice.test.js:110:27)
+#     at async Test.run (node:internal/test_runner/test:980:9)
+#     at async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+# doc {
+#   series: [
+#     {
+#       _id: '6b376dcd6b1951ffd8db5bf4',
+#       lastUsedNumber: 1,
+#       widthOfNumericalPart: 4,
+#       prefix: 'PI-'
+#     }
+#   ]
+# }
+# doc 6b376dcd6b1951ffd8db5bf1 performaInvoice 6b376dcd6b1951ffd8db5bf4
+# companyid in the formattolocatedatedd 6b376dcd6b1951ffd8db5bf1
+# doneeeeeeeeeeeeee
+# Subtest: proforma shares the sales schema but uses its own collection
+ok 139 - proforma shares the sales schema but uses its own collection
+  ---
+  duration_ms: 10.3342
+  ...
+# Subtest: creation discards received amounts without stock or accounting postings
+ok 140 - creation discards received amounts without stock or accounting postings
+  ---
+  duration_ms: 172.6419
+  ...
+# Subtest: editing preserves numbering and updates only the preliminary document
+ok 141 - editing preserves numbering and updates only the preliminary document
+  ---
+  duration_ms: 24.6878
+  ...
+# Subtest: changing series generates a new independent number
+ok 142 - changing series generates a new independent number
+  ---
+  duration_ms: 15.2228
+  ...
+# Subtest: cancellation is idempotent and never restores stock or reverses payments
+ok 143 - cancellation is idempotent and never restores stock or reverses payments
+  ---
+  duration_ms: 7.5293
+  ...
+# Subtest: cancelled proforma cannot be edited
+ok 144 - cancelled proforma cannot be edited
+  ---
+  duration_ms: 8.0594
+  ...
+# Subtest: unauthorized company cannot create a proforma
+ok 145 - unauthorized company cannot create a proforma
+  ---
+  duration_ms: 12.3302
+  ...
+# Subtest: invalid invoice amount cannot consume a voucher number
+ok 146 - invalid invoice amount cannot consume a voucher number
+  ---
+  duration_ms: 5.1797
+  ...
+# Subtest: save failure aborts the invoice and series transaction
+ok 147 - save failure aborts the invoice and series transaction
+  ---
+  duration_ms: 10.8972
+  ...
+# Subtest: details look up only the isolated proforma collection
+ok 148 - details look up only the isolated proforma collection
+  ---
+  duration_ms: 4.8743
+  ...
+# Subtest: mobile proforma product lookup uses sales tax and price configuration
+ok 149 - mobile proforma product lookup uses sales tax and price configuration
+  ---
+  duration_ms: 5.1089
+  ...
+# Subtest: proforma discards malformed payment rows from direct API callers
+ok 150 - proforma discards malformed payment rows from direct API callers
+  ---
+  duration_ms: 16.1418
+  ...
+# Subtest: proforma list scopes regular users to their own documents
+ok 151 - proforma list scopes regular users to their own documents
+  ---
+  duration_ms: 3.9314
+  ...
+# Subtest: proforma list lets admins see the assigned company's documents
+ok 152 - proforma list lets admins see the assigned company's documents
+  ---
+  duration_ms: 3.2524
+  ...
+# Subtest: first use initializes an independent proforma series for existing companies
+ok 153 - first use initializes an independent proforma series for existing companies
+  ---
+  duration_ms: 4.8859
+  ...
+# Subtest: unassigned users cannot initialize a proforma series
+ok 154 - unassigned users cannot initialize a proforma series
+  ---
+  duration_ms: 4.9323
+  ...
+# Subtest: mixed save adjusts the selected original sale and preserves the new sale outstanding
+ok 155 - mixed save adjusts the selected original sale and preserves the new sale outstanding
+  ---
+  duration_ms: 37.2001
+  ...
+# Subtest: sale-only save never allocates a credit note number or creates an adjustment
+ok 156 - sale-only save never allocates a credit note number or creates an adjustment
+  ---
+  duration_ms: 2.3041
+  ...
+# Subtest: return-only save uses only the credit note series and adjusts the original source sale
+ok 157 - return-only save uses only the credit note series and adjusts the original source sale
+  ---
+  duration_ms: 4.609
+  ...
+# Subtest: excess return credit remains as negative outstanding after settling the sale
+ok 158 - excess return credit remains as negative outstanding after settling the sale
+  ---
+  duration_ms: 3.2963
+  ...
+# Subtest: cash already received reduces only the new sale balance
+ok 159 - cash already received reduces only the new sale balance
+  ---
+  duration_ms: 4.1799
+  ...
+# Subtest: a fully paid new sale does not change the selected original invoice adjustment
+ok 160 - a fully paid new sale does not change the selected original invoice adjustment
+  ---
+  duration_ms: 6.0576
+  ...
+# Subtest: credit-note failure rolls back sale, stock work and both sequence allocations
+ok 161 - credit-note failure rolls back sale, stock work and both sequence allocations
+  ---
+  duration_ms: 3.0797
+  ...
+# Subtest: adjustment failure rolls back both documents and their outstanding records
+ok 162 - adjustment failure rolls back both documents and their outstanding records
+  ---
+  duration_ms: 4.2372
+  ...
+# Subtest: unchanged retry returns the committed result without creating duplicate vouchers
+ok 163 - unchanged retry returns the committed result without creating duplicate vouchers
+  ---
+  duration_ms: 8.2891
+  ...
+# Subtest: reusing a request ID with changed data is rejected
+ok 164 - reusing a request ID with changed data is rejected
+  ---
+  duration_ms: 5.0811
+  ...
+# Subtest: unauthorized company access cannot allocate numbers or write documents
+ok 165 - unauthorized company access cannot allocate numbers or write documents
+  ---
+  duration_ms: 1.719
+  ...
+# Subtest: item flags, wrong customers, invalid quantities and already-saved returns are rejected
+ok 166 - item flags, wrong customers, invalid quantities and already-saved returns are rejected
+  ---
+  duration_ms: 8.7948
+  ...
+# Subtest: the backend derives separate totals and stock quantities rather than using header overrides
+ok 167 - the backend derives separate totals and stock quantities rather than using header overrides
+  ---
+  duration_ms: 0.9285
+  ...
+# Subtest: series selection respects company, voucher type and secondary-user restrictions
+ok 168 - series selection respects company, voucher type and secondary-user restrictions
+  ---
+  duration_ms: 2.3347
+  ...
+# Subtest: foreign products and cancelled or unrelated source sales are rejected
+ok 169 - foreign products and cancelled or unrelated source sales are rejected
+  ---
+  duration_ms: 7.345
+  ...
+# Subtest: the real voucher allocator takes a new number from each independent series
+ok 170 - the real voucher allocator takes a new number from each independent series
+  ---
+  duration_ms: 7.1307
+  ...
+# Subtest: the real posting helpers write Sales and CreditNote models plus Dr and Cr outstanding in the shared session
+ok 171 - the real posting helpers write Sales and CreditNote models plus Dr and Cr outstanding in the shared session
+  ---
+  duration_ms: 168.7999
+  ...
+# Subtest: real stock helpers add returned stock and subtract new sale quantities for the same product
+ok 172 - real stock helpers add returned stock and subtract new sale quantities for the same product
+  ---
+  duration_ms: 5.0672
+  ...
+# Subtest: authorization uses the owned unblocked company, assigned user and authoritative customer ledger
+ok 173 - authorization uses the owned unblocked company, assigned user and authoritative customer ledger
+  ---
+  duration_ms: 1.7268
+  ...
+# Subtest: foreign cash/bank payment accounts are rejected before posting
+ok 174 - foreign cash/bank payment accounts are rejected before posting
+  ---
+  duration_ms: 2.0592
+  ...
+# Subtest: mixed save leaves older credit notes untouched
+ok 175 - mixed save leaves older credit notes untouched
+  ---
+  duration_ms: 5.3132
+  ...
+# Subtest: selected unpaid original invoice with return 400 preserves the new sale
+ok 176 - selected unpaid original invoice with return 400 preserves the new sale
+  ---
+  duration_ms: 4.5734
+  ...
+# Subtest: selected unpaid original invoice with return 1200 preserves the new sale
+ok 177 - selected unpaid original invoice with return 1200 preserves the new sale
+  ---
+  duration_ms: 3.1134
+  ...
+# Subtest: selected half paid original invoice with return 400 preserves the new sale
+ok 178 - selected half paid original invoice with return 400 preserves the new sale
+  ---
+  duration_ms: 1.7249
+  ...
+# Subtest: selected half paid original invoice with return 1200 preserves the new sale
+ok 179 - selected half paid original invoice with return 1200 preserves the new sale
+  ---
+  duration_ms: 1.5003
+  ...
+# Subtest: selected fully paid original invoice with return 400 preserves the new sale
+ok 180 - selected fully paid original invoice with return 400 preserves the new sale
+  ---
+  duration_ms: 1.4651
+  ...
+# Subtest: selected fully paid original invoice with return 1200 preserves the new sale
+ok 181 - selected fully paid original invoice with return 1200 preserves the new sale
+  ---
+  duration_ms: 1.3235
+  ...
+# Subtest: saved source sales retain the credit note ID in the same transaction
+ok 182 - saved source sales retain the credit note ID in the same transaction
+  ---
+  duration_ms: 1.5733
+  ...
+# Subtest: removed source invoices are excluded from one credit note's references and adjustment
+ok 183 - removed source invoices are excluded from one credit note's references and adjustment
+  ---
+  duration_ms: 6.3115
+  ...
+# Subtest: reference write failure rolls back credit note, sale and allocations
+ok 184 - reference write failure rolls back credit note, sale and allocations
+  ---
+  duration_ms: 3.1911
+  ...
+# Subtest: mixed transaction receives 0 against only the new sale
+ok 185 - mixed transaction receives 0 against only the new sale
+  ---
+  duration_ms: 2.3397
+  ...
+# Subtest: mixed transaction receives 500 against only the new sale
+ok 186 - mixed transaction receives 500 against only the new sale
+  ---
+  duration_ms: 2.1237
+  ...
+# Subtest: mixed transaction receives 1000 against only the new sale
+ok 187 - mixed transaction receives 1000 against only the new sale
+  ---
+  duration_ms: 1.878
+  ...
+# Subtest: receipt failure rolls back the sale, credit note and transaction numbers
+ok 188 - receipt failure rolls back the sale, credit note and transaction numbers
+  ---
+  duration_ms: 2.5803
+  ...
+# Subtest: real split-payment receipts settle only the new sale once and retain its unpaid balance
+ok 189 - real split-payment receipts settle only the new sale once and retain its unpaid balance
+  ---
+  duration_ms: 33.635
+  ...
+# Subtest: sale posting leaves the gross outstanding for receipts and avoids duplicate sale payment settlements
+ok 190 - sale posting leaves the gross outstanding for receipts and avoids duplicate sale payment settlements
+  ---
+  duration_ms: 7.6217
+  ...
+# Subtest: Bar authorization validates live membership and scopes existing ERP endpoints to signed company
+ok 191 - Bar authorization validates live membership and scopes existing ERP endpoints to signed company
+  ---
+  duration_ms: 36.1927
+  ...
+# Subtest: invalid tokens and revoked company access cannot reach the ERP handlers
+ok 192 - invalid tokens and revoked company access cannot reach the ERP handlers
+  ---
+  duration_ms: 17.5426
+  ...
+# Subtest: generic occupancy schema validates and retains default zero with default seating capacity
+ok 193 - generic occupancy schema validates and retains default zero with default seating capacity
+  ---
+  duration_ms: 39.3213
+  ...
+# Subtest: capacity edit rejects shrinking or clearing below occupied seats
+ok 194 - capacity edit rejects shrinking or clearing below occupied seats
+  ---
+  duration_ms: 5.4538
+  ...
+# Subtest: capacity edit uses an atomic occupancy predicate and reports concurrent occupancy changes
+ok 195 - capacity edit uses an atomic occupancy predicate and reports concurrent occupancy changes
+  ---
+  duration_ms: 5.8195
+  ...
+# Subtest: deletion atomically excludes both generic and legacy occupied tables
+ok 196 - deletion atomically excludes both generic and legacy occupied tables
+  ---
+  duration_ms: 3.3465
+  ...
+# Subtest: occupancy-only query writes leave Hotel timestamps untouched; master and legacy writes retain timestamps
+ok 197 - occupancy-only query writes leave Hotel timestamps untouched; master and legacy writes retain timestamps
+  ---
+  duration_ms: 38.2323
+  ...
+# Subtest: occupancy-only document saves preserve the Hotel clock and restore timestamps for later master edits
+ok 198 - occupancy-only document saves preserve the Hotel clock and restore timestamps for later master edits
+  ---
+  duration_ms: 19.8274
+  ...
+# Subtest: table deletion and renumbering reject ticket or sale dependencies without writing
+ok 199 - table deletion and renumbering reject ticket or sale dependencies without writing
+  ---
+  duration_ms: 2.6447
+  ...
+# Subtest: update and delete reject another authenticated company before checking dependencies or writing
+ok 200 - update and delete reject another authenticated company before checking dependencies or writing
+  ---
+  duration_ms: 3.5289
+  ...
+# Subtest: schema defaults seats and preserves timestamps and status virtual
+ok 201 - schema defaults seats and preserves timestamps and status virtual
+  ---
+  duration_ms: 64.2665
+  ...
+# Subtest: create and edit reject invalid capacity before accessing the database
+ok 202 - create and edit reject invalid capacity before accessing the database
+  ---
+  duration_ms: 1.5908
+  ...
+# Subtest: create preserves configured seats and defaults omitted or blank capacities
+ok 203 - create preserves configured seats and defaults omitted or blank capacities
+  ---
+  duration_ms: 6.1819
+  ...
+# Subtest: edit sets, preserves or clears seats without changing status
+ok 204 - edit sets, preserves or clears seats without changing status
+  ---
+  duration_ms: 4.1838
+  ...
+# Subtest: fetch returns seating capacity alongside legacy records and existing virtuals
+ok 205 - fetch returns seating capacity alongside legacy records and existing virtuals
+  ---
+  duration_ms: 15.0148
+  ...
+# Subtest: new ERP organization configuration defaults Bar tax-inclusive pricing to false
+ok 206 - new ERP organization configuration defaults Bar tax-inclusive pricing to false
+  ---
+  duration_ms: 53.5259
+  ...
+# Subtest: ERP hydration preserves independent tax switches and unknown tax settings
+ok 207 - ERP hydration preserves independent tax switches and unknown tax settings
+  ---
+  duration_ms: 13.4524
+  ...
+# Subtest: ERP retains legacy configuration without materializing other tax keys
+ok 208 - ERP retains legacy configuration without materializing other tax keys
+  ---
+  duration_ms: 7.5111
+  ...
+# Cancel debit note request received
+# Sale cancelled; notification failed: Error: Notification lookup unavailable
+#     at Function.<anonymous> (file:///C:/Users/T480s/Desktop/camet_erp/backend/tests/voucherLifecycle.test.js:78:51)
+#     at Object.apply (node:internal/test_runner/mock/mock:598:20)
+#     at cancelSale (file:///C:/Users/T480s/Desktop/camet_erp/backend/controllers/saleController.js:505:50)
+#     at async TestContext.<anonymous> (file:///C:/Users/T480s/Desktop/camet_erp/backend/tests/voucherLifecycle.test.js:79:23)
+#     at async Test.run (node:internal/test_runner/test:980:9)
+#     at async Test.processPendingSubtests (node:internal/test_runner/test:677:7)
+# Subtest: sales: cancelled voucher cannot be edited
+ok 209 - sales: cancelled voucher cannot be edited
+  ---
+  duration_ms: 9.0086
+  ...
+# Subtest: sales: repeated cancellation performs no writes
+ok 210 - sales: repeated cancellation performs no writes
+  ---
+  duration_ms: 3.6752
+  ...
+# Subtest: sales: edit is blocked when appliedReceipts exist
+ok 211 - sales: edit is blocked when appliedReceipts exist
+  ---
+  duration_ms: 2.3661
+  ...
+# Subtest: sales: edit is blocked when appliedPayments exist
+ok 212 - sales: edit is blocked when appliedPayments exist
+  ---
+  duration_ms: 2.5973
+  ...
+# Subtest: credit note: cancelled voucher cannot be edited
+ok 213 - credit note: cancelled voucher cannot be edited
+  ---
+  duration_ms: 2.1967
+  ...
+# Subtest: credit note: repeated cancellation performs no writes
+ok 214 - credit note: repeated cancellation performs no writes
+  ---
+  duration_ms: 2.1504
+  ...
+# Subtest: credit note: edit is blocked when appliedReceipts exist
+ok 215 - credit note: edit is blocked when appliedReceipts exist
+  ---
+  duration_ms: 1.8302
+  ...
+# Subtest: credit note: edit is blocked when appliedPayments exist
+ok 216 - credit note: edit is blocked when appliedPayments exist
+  ---
+  duration_ms: 1.8875
+  ...
+# Subtest: debit note: cancelled voucher cannot be edited
+ok 217 - debit note: cancelled voucher cannot be edited
+  ---
+  duration_ms: 4.0858
+  ...
+# Subtest: debit note: repeated cancellation performs no writes
+ok 218 - debit note: repeated cancellation performs no writes
+  ---
+  duration_ms: 2.9664
+  ...
+# Subtest: debit note: edit is blocked when appliedReceipts exist
+ok 219 - debit note: edit is blocked when appliedReceipts exist
+  ---
+  duration_ms: 1.8958
+  ...
+# Subtest: debit note: edit is blocked when appliedPayments exist
+ok 220 - debit note: edit is blocked when appliedPayments exist
+  ---
+  duration_ms: 2.6861
+  ...
+# Subtest: sale order: cancelled voucher cannot be edited
+ok 221 - sale order: cancelled voucher cannot be edited
+  ---
+  duration_ms: 1.967
+  ...
+# Subtest: sale order: repeated cancellation performs no writes
+ok 222 - sale order: repeated cancellation performs no writes
+  ---
+  duration_ms: 1.1577
+  ...
+# Subtest: converted order cannot be edited or cancelled
+ok 223 - converted order cannot be edited or cancelled
+  ---
+  duration_ms: 1.8061
+  ...
+# Subtest: eligible unpaid voucher passes edit guard with scoped outstanding lookup
+ok 224 - eligible unpaid voucher passes edit guard with scoped outstanding lookup
+  ---
+  duration_ms: 1.5934
+  ...
+# Subtest: sale cancellation without owner email returns success exactly once
+ok 225 - sale cancellation without owner email returns success exactly once
+  ---
+  duration_ms: 1.8351
+  ...
+# Subtest: notification failure after committed sale cancellation still returns success
+ok 226 - notification failure after committed sale cancellation still returns success
+  ---
+  duration_ms: 3.072
+  ...
+# Invalid voucher type: memoRandom
+# Subtest: shared schema supports KOT, BOT and Laundry without changing collection
+ok 227 - shared schema supports KOT, BOT and Laundry without changing collection
+  ---
+  duration_ms: 44.4862
+  ...
+# Subtest: KOT creation initializes the ERP counter and restaurant classification
+ok 228 - KOT creation initializes the ERP counter and restaurant classification
+  ---
+  duration_ms: 8.8849
+  ...
+# Subtest: KOT edit updates the effective counter with atomic snapshot protection
+ok 229 - KOT edit updates the effective counter with atomic snapshot protection
+  ---
+  duration_ms: 10.8229
+  ...
+# Subtest: company and module permission guards deny access
+ok 230 - company and module permission guards deny access
+  ---
+  duration_ms: 2.1922
+  ...
+# Subtest: ERP preview uses actual internal counter rather than editable display counter
+ok 231 - ERP preview uses actual internal counter rather than editable display counter
+  ---
+  duration_ms: 1.7359
+  ...
+# Subtest: hotel and restaurant operators can read their series without Voucher Master access
+ok 232 - hotel and restaurant operators can read their series without Voucher Master access
+  ---
+  duration_ms: 3.7899
+  ...
+# Subtest: quick-created party gets the required sales snapshot account-group ID
+ok 233 - quick-created party gets the required sales snapshot account-group ID
+  ---
+  duration_ms: 59.3953
+  ...
+# Subtest: populated group references retain the group ID and name
+ok 234 - populated group references retain the group ID and name
+  ---
+  duration_ms: 2.8434
+  ...
+# Subtest: party-list snapshot remains unchanged without database lookup
+ok 235 - party-list snapshot remains unchanged without database lookup
+  ---
+  duration_ms: 5.4608
+  ...
+# Subtest: old drafts resolve missing group from the owning company's party master
+ok 236 - old drafts resolve missing group from the owning company's party master
+  ---
+  duration_ms: 1.4108
+  ...
+# Subtest: missing group does not silently assign an unrelated account group
+ok 237 - missing group does not silently assign an unrelated account group
+  ---
+  duration_ms: 2.4992
+  ...
+# create receipttttttttttttttttt
+# Subtest: createSale normalizes a raw party before starting voucher writes
+ok 238 - createSale normalizes a raw party before starting voucher writes
+  ---
+  duration_ms: 5.3755
+  ...
+# Subtest: createSale rejects a missing account group before numbering or stock changes
+ok 239 - createSale rejects a missing account group before numbering or stock changes
+  ---
+  duration_ms: 6.6068
+  ...
+# Subtest: editSale normalizes a raw party before starting voucher writes
+ok 240 - editSale normalizes a raw party before starting voucher writes
+  ---
+  duration_ms: 2.6814
+  ...
+# Subtest: editSale rejects a missing account group before numbering or stock changes
+ok 241 - editSale rejects a missing account group before numbering or stock changes
+  ---
+  duration_ms: 0.4027
+  ...
+# Subtest: createInvoice normalizes a raw party before starting voucher writes
+ok 242 - createInvoice normalizes a raw party before starting voucher writes
+  ---
+  duration_ms: 0.9323
+  ...
+# Subtest: createInvoice rejects a missing account group before numbering or stock changes
+ok 243 - createInvoice rejects a missing account group before numbering or stock changes
+  ---
+  duration_ms: 0.5161
+  ...
+# Subtest: editInvoice normalizes a raw party before starting voucher writes
+ok 244 - editInvoice normalizes a raw party before starting voucher writes
+  ---
+  duration_ms: 0.7813
+  ...
+# Subtest: editInvoice rejects a missing account group before numbering or stock changes
+ok 245 - editInvoice rejects a missing account group before numbering or stock changes
+  ---
+  duration_ms: 0.4533
+  ...
+# Subtest: createCreditNote normalizes a raw party before starting voucher writes
+ok 246 - createCreditNote normalizes a raw party before starting voucher writes
+  ---
+  duration_ms: 1.8706
+  ...
+# Subtest: createCreditNote rejects a missing account group before numbering or stock changes
+ok 247 - createCreditNote rejects a missing account group before numbering or stock changes
+  ---
+  duration_ms: 1.3536
+  ...
+# Subtest: editCreditNote normalizes a raw party before starting voucher writes
+ok 248 - editCreditNote normalizes a raw party before starting voucher writes
+  ---
+  duration_ms: 1.6049
+  ...
+# Subtest: editCreditNote rejects a missing account group before numbering or stock changes
+ok 249 - editCreditNote rejects a missing account group before numbering or stock changes
+  ---
+  duration_ms: 0.5319
+  ...
+# Subtest: createDebitNote normalizes a raw party before starting voucher writes
+ok 250 - createDebitNote normalizes a raw party before starting voucher writes
+  ---
+  duration_ms: 0.82
+  ...
+# Subtest: createDebitNote rejects a missing account group before numbering or stock changes
+ok 251 - createDebitNote rejects a missing account group before numbering or stock changes
+  ---
+  duration_ms: 0.3766
+  ...
+# Subtest: editDebitNote normalizes a raw party before starting voucher writes
+ok 252 - editDebitNote normalizes a raw party before starting voucher writes
+  ---
+  duration_ms: 1.1034
+  ...
+# Subtest: editDebitNote rejects a missing account group before numbering or stock changes
+ok 253 - editDebitNote rejects a missing account group before numbering or stock changes
+  ---
+  duration_ms: 0.4349
+  ...
+# Subtest: createPurchase normalizes a raw party before starting voucher writes
+ok 254 - createPurchase normalizes a raw party before starting voucher writes
+  ---
+  duration_ms: 1.5009
+  ...
+# Subtest: createPurchase rejects a missing account group before numbering or stock changes
+ok 255 - createPurchase rejects a missing account group before numbering or stock changes
+  ---
+  duration_ms: 0.5173
+  ...
+# Subtest: editPurchase normalizes a raw party before starting voucher writes
+ok 256 - editPurchase normalizes a raw party before starting voucher writes
+  ---
+  duration_ms: 0.9075
+  ...
+# Subtest: editPurchase rejects a missing account group before numbering or stock changes
+ok 257 - editPurchase rejects a missing account group before numbering or stock changes
+  ---
+  duration_ms: 0.359
+  ...
+# Subtest: createReceipt normalizes a raw party before starting voucher writes
+ok 258 - createReceipt normalizes a raw party before starting voucher writes
+  ---
+  duration_ms: 1.5419
+  ...
+# Subtest: createReceipt rejects a missing account group before numbering or stock changes
+ok 259 - createReceipt rejects a missing account group before numbering or stock changes
+  ---
+  duration_ms: 0.2656
+  ...
+# Subtest: editReceipt normalizes a raw party before starting voucher writes
+ok 260 - editReceipt normalizes a raw party before starting voucher writes
+  ---
+  duration_ms: 0.5175
+  ...
+# Subtest: editReceipt rejects a missing account group before numbering or stock changes
+ok 261 - editReceipt rejects a missing account group before numbering or stock changes
+  ---
+  duration_ms: 0.216
+  ...
+# Subtest: createPayment normalizes a raw party before starting voucher writes
+ok 262 - createPayment normalizes a raw party before starting voucher writes
+  ---
+  duration_ms: 0.5124
+  ...
+# Subtest: createPayment rejects a missing account group before numbering or stock changes
+ok 263 - createPayment rejects a missing account group before numbering or stock changes
+  ---
+  duration_ms: 0.2016
+  ...
+# Subtest: editPayment normalizes a raw party before starting voucher writes
+ok 264 - editPayment normalizes a raw party before starting voucher writes
+  ---
+  duration_ms: 0.6182
+  ...
+# Subtest: editPayment rejects a missing account group before numbering or stock changes
+ok 265 - editPayment rejects a missing account group before numbering or stock changes
+  ---
+  duration_ms: 0.2227
+  ...
+# Subtest: saveProformaInvoice normalizes a raw party before starting voucher writes
+ok 266 - saveProformaInvoice normalizes a raw party before starting voucher writes
+  ---
+  duration_ms: 0.6797
+  ...
+# Subtest: saveProformaInvoice rejects a missing account group before numbering or stock changes
+ok 267 - saveProformaInvoice rejects a missing account group before numbering or stock changes
+  ---
+  duration_ms: 0.5425
+  ...
+1..267
+# tests 267
+# suites 0
+# pass 267
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 31795.592

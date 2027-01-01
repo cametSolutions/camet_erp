@@ -1,0 +1,367 @@
+
+> frontend@0.0.0 build
+> vite build
+
+▲ [WARNING] Unrecognized target environment "ES2024" [tsconfig.json]
+
+    ../jsconfig.json:5:18:
+      5 │         "target": "ES2024",
+        ╵                   ~~~~~~~~
+
+vite v5.0.11 building for production...
+transforming...
+Browserslist: caniuse-lite is outdated. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+[vite:css] end value has mixed support, consider using flex-end instead
+241|    .desktop-purchase .sales-header > div > div:first-child > div:first-child > p { display: flex; color: #253750; font-size: 12px; }
+242|    .desktop-purchase .sales-header > div > div:first-child > div:first-child { gap: 8px; }
+243|    .desktop-sales .sales-party-control { display: flex; align-items: end; gap: 6px; }
+   |                                                         ^^^^^^^^^^^^^^^^^
+244|    .desktop-sales .sales-party-control > div:first-child { flex: 1 1 auto; min-width: 0; }
+245|    .desktop-party-actions { display: flex; flex: 0 0 auto; flex-wrap: nowrap; gap: 6px; }
+✓ 4378 modules transformed.
+rendering chunks...
+warnings when minifying css:
+▲ [WARNING] Unexpected "/" [css-syntax-error]
+
+    <stdin>:283:30:
+      283 │   Hide everything by default */ body * {
+          ╵                               ^
+
+
+[plugin:vite:reporter] 
+(!) C:/Users/T480s/Desktop/camet_erp/frontend/src/pages/errorPages/Notfound.jsx is dynamically imported by C:/Users/T480s/Desktop/camet_erp/frontend/src/routes/Routers.jsx, C:/Users/T480s/Desktop/camet_erp/frontend/src/routes/Routers.jsx but also statically imported by C:/Users/T480s/Desktop/camet_erp/frontend/src/App.jsx, dynamic import will not move module into another chunk.
+
+[plugin:vite:reporter] 
+(!) C:/Users/T480s/Desktop/camet_erp/frontend/src/pages/errorPages/ServerError.jsx is dynamically imported by C:/Users/T480s/Desktop/camet_erp/frontend/src/routes/Routers.jsx but also statically imported by C:/Users/T480s/Desktop/camet_erp/frontend/src/App.jsx, dynamic import will not move module into another chunk.
+
+computing gzip size...
+dist/registerSW.js                                                   0.13 kB
+dist/manifest.webmanifest                                            0.34 kB
+dist/index.html                                                      1.43 kB │ gzip:   0.67 kB
+dist/assets/oderSummary-yFLt7gFm.png                                 5.04 kB
+dist/assets/paymentIn-Dlf3jt7Y.png                                   5.13 kB
+dist/assets/hotel--IHDVArq.png                                       5.98 kB
+dist/assets/quotation-hD7dNRfO.png                                   6.27 kB
+dist/assets/Daybook-8ipf2Atw.png                                     7.18 kB
+dist/assets/customers-xdwW8qg_.png                                   7.62 kB
+dist/assets/outstanding-v8BbFwHV.png                                 8.53 kB
+dist/assets/statement-IKbXVHlO.png                                   8.61 kB
+dist/assets/transactions-cxu9PAqB.png                                8.91 kB
+dist/assets/bank-otetzvRK.png                                        9.65 kB
+dist/assets/debitNote-8mjZ8arE.png                                   9.66 kB
+dist/assets/reports-XPBRsBfF.png                                    10.08 kB
+dist/assets/controll-NZbUTsKR.png                                   10.18 kB
+dist/assets/reciptsandpayments-IPgI1bEr.png                         10.45 kB
+dist/assets/paymentout-mK7pxqSZ.png                                 10.53 kB
+dist/assets/gmail-d65JCr2G.png                                      11.19 kB
+dist/assets/vanSale-kyJAcL9x.png                                    11.55 kB
+dist/assets/creditNote-yCkYZN99.png                                 11.60 kB
+dist/assets/purchaseSummary-dP_njfiT.png                            11.77 kB
+dist/assets/bill-a7UYX3--.png                                       11.95 kB
+dist/assets/expense-1FmJqTIw.png                                    12.61 kB
+dist/assets/Untitled Project-yl065F7Z.jpg                           13.10 kB
+dist/assets/error-HU0j8YIz.jpg                                      13.16 kB
+dist/assets/stockTransfer-ZKvaPEXl.png                              17.14 kB
+dist/assets/application-TyK2otuh.png                                17.15 kB
+dist/assets/dashboard-LIYknZhu.png                                  17.17 kB
+dist/assets/clipboard-mai6SpvS.png                                  17.26 kB
+dist/assets/restaurant-0ruDnX9B.png                                 20.59 kB
+dist/assets/product-uqr1rr-s.png                                    22.74 kB
+dist/assets/sale-cBydApuf.png                                       28.51 kB
+dist/assets/pending-z7LZKBS0.png                                    31.23 kB
+dist/assets/Mixologist-U2oOn8Je.jpg                                 38.95 kB
+dist/assets/space-GRw3l8P3.png                                      51.27 kB
+dist/assets/BillToVoucher-r-ab60pC.css                               1.65 kB │ gzip:   0.59 kB
+dist/assets/AddbatchInPurchase-XH1PtVRo.css                          1.92 kB │ gzip:   0.61 kB
+dist/assets/TouchInput-qGKkkZxz.css                                  3.09 kB │ gzip:   1.03 kB
+dist/assets/react-datepicker-GyJCs6WY.css                           21.32 kB │ gzip:   3.03 kB
+dist/assets/DesktopSalesOptions-vzEEeoZ4.css                        24.39 kB │ gzip:   4.41 kB
+dist/assets/index-EGisdRK7.css                                     195.99 kB │ gzip:  27.84 kB
+dist/assets/voucherEndpoints-07hywt2q.js                             0.12 kB │ gzip:   0.13 kB
+dist/assets/SecHome-1p_QUmn_.js                                      0.15 kB │ gzip:   0.14 kB
+dist/assets/endOfYear-T5wSdgIp.js                                    0.16 kB │ gzip:   0.16 kB
+dist/assets/dateHelpers-y9K-pMxh.js                                  0.23 kB │ gzip:   0.17 kB
+dist/assets/formatVoucherType-u4ri_qxk.js                            0.25 kB │ gzip:   0.18 kB
+dist/assets/uploadCloudinary-4UPdtuNQ.js                             0.29 kB │ gzip:   0.25 kB
+dist/assets/chevron-up-L-yZYf4K.js                                   0.30 kB │ gzip:   0.25 kB
+dist/assets/chevron-down-eW-3IqGm.js                                 0.30 kB │ gzip:   0.25 kB
+dist/assets/chevron-left-JOkrzZXS.js                                 0.30 kB │ gzip:   0.25 kB
+dist/assets/plus-ycSB6kRZ.js                                         0.33 kB │ gzip:   0.26 kB
+dist/assets/arrow-right-ds8eA8IW.js                                  0.34 kB │ gzip:   0.27 kB
+dist/assets/search-5HUgTxy-.js                                       0.35 kB │ gzip:   0.27 kB
+dist/assets/defaultConfigurations-fjw8u9DC.js                        0.35 kB │ gzip:   0.20 kB
+dist/assets/BarcodePrintOn-ZaXVG4F-.js                               0.36 kB │ gzip:   0.27 kB
+dist/assets/BarcodePrintOff-PzYZ2peK.js                              0.36 kB │ gzip:   0.27 kB
+dist/assets/AddGodown-e12yQlJe.js                                    0.37 kB │ gzip:   0.30 kB
+dist/assets/AddPriceLevel-pO3TqUeP.js                                0.38 kB │ gzip:   0.30 kB
+dist/assets/trending-up-H02ytdu0.js                                  0.38 kB │ gzip:   0.29 kB
+dist/assets/credit-card-wqcwMlzB.js                                  0.38 kB │ gzip:   0.29 kB
+dist/assets/___vite-browser-external_commonjs-proxy-TYODsOL_.js      0.41 kB │ gzip:   0.31 kB
+dist/assets/SalesSummaryTransactions-brLKqf4I.js                     0.41 kB │ gzip:   0.28 kB
+dist/assets/SelectedBarcode-7eEkps8b.js                              0.43 kB │ gzip:   0.33 kB
+dist/assets/utensils-daGTa3qH.js                                     0.44 kB │ gzip:   0.31 kB
+dist/assets/download-IrhpyTW5.js                                     0.44 kB │ gzip:   0.32 kB
+dist/assets/pencil-TK6Kj75E.js                                       0.45 kB │ gzip:   0.33 kB
+dist/assets/startOfYear-QI86QuC8.js                                  0.46 kB │ gzip:   0.26 kB
+dist/assets/house-ShJ64P4l.js                                        0.46 kB │ gzip:   0.32 kB
+dist/assets/DeleteDialog-ShB86lzs.js                                 0.47 kB │ gzip:   0.28 kB
+dist/assets/receipt-mX5WtjXD.js                                      0.47 kB │ gzip:   0.31 kB
+dist/assets/assertThisInitialized-echseE7H.js                        0.49 kB │ gzip:   0.30 kB
+dist/assets/printer-MoSxq9zD.js                                      0.49 kB │ gzip:   0.34 kB
+dist/assets/tag-uC1aZ4ai.js                                          0.50 kB │ gzip:   0.35 kB
+dist/assets/defineProperty-gRN9NJMA.js                               0.50 kB │ gzip:   0.34 kB
+dist/assets/file-text-X4a3PXsh.js                                    0.51 kB │ gzip:   0.32 kB
+dist/assets/layout-grid-JZr9-3Ep.js                                  0.52 kB │ gzip:   0.30 kB
+dist/assets/AddSecUsers-sSCK0l2t.js                                  0.52 kB │ gzip:   0.37 kB
+dist/assets/trash-2-TuhOUiP7.js                                      0.53 kB │ gzip:   0.36 kB
+dist/assets/utensils-crossed-H3n-3zFx.js                             0.54 kB │ gzip:   0.36 kB
+dist/assets/label-o1jcw0eq.js                                        0.56 kB │ gzip:   0.38 kB
+dist/assets/Reports-dhebpTQG.js                                      0.62 kB │ gzip:   0.38 kB
+dist/assets/FindUserAndCompany-I5hGavT0.js                           0.62 kB │ gzip:   0.34 kB
+dist/assets/EditSecUsers-DUPolGfy.js                                 0.67 kB │ gzip:   0.46 kB
+dist/assets/AddRestuarentCategory-FJRKDnyE.js                        0.68 kB │ gzip:   0.43 kB
+dist/assets/SearchParty-DnBiPeLe.js                                  0.69 kB │ gzip:   0.45 kB
+dist/assets/Demo-9Y11N6KN.js                                         0.69 kB │ gzip:   0.42 kB
+dist/assets/AddSubCategory-C0RI4P05.js                               0.71 kB │ gzip:   0.43 kB
+dist/assets/PrintConfiguration-mpyntKLb.js                           0.72 kB │ gzip:   0.42 kB
+dist/assets/VoucherTypeFilter-SjUD2j7C.js                            0.73 kB │ gzip:   0.41 kB
+dist/assets/AddCategory-vTCe-54H.js                                  0.74 kB │ gzip:   0.43 kB
+dist/assets/SelectVouchers-1guoTFoA.js                               0.74 kB │ gzip:   0.41 kB
+dist/assets/SelectDate-wNlEfLZA.js                                   0.76 kB │ gzip:   0.40 kB
+dist/assets/index.esm-TwJsWI9y.js                                    0.76 kB │ gzip:   0.37 kB
+dist/assets/AddWarrantyCard-9ZI-DH13.js                              0.77 kB │ gzip:   0.52 kB
+dist/assets/StatusFilterList-5eNw1mgb.js                             0.78 kB │ gzip:   0.45 kB
+dist/assets/AddBrand-EChv0rki.js                                     0.79 kB │ gzip:   0.47 kB
+dist/assets/index-zcgKBZoE.js                                        0.80 kB │ gzip:   0.51 kB
+dist/assets/EditWarrantyCard -RW75SXWS.js                            0.83 kB │ gzip:   0.56 kB
+dist/assets/DateEntrySettings-hep3LasU.js                            0.84 kB │ gzip:   0.40 kB
+dist/assets/AddsubRestuarentCategory-QsvseaiG.js                     0.85 kB │ gzip:   0.56 kB
+dist/assets/OutstandingSettings-KXOLB3Mp.js                          0.86 kB │ gzip:   0.43 kB
+dist/assets/BarcodeCreationDetails-3ovq8xMQ.js                       0.90 kB │ gzip:   0.47 kB
+dist/assets/package-g6jvcw2g.js                                      0.97 kB │ gzip:   0.46 kB
+dist/assets/SummaryDropdown-zXCBPm7Q.js                              1.00 kB │ gzip:   0.57 kB
+dist/assets/OutstandingListOfAccVoucher-RQtAke3U.js                  1.06 kB │ gzip:   0.68 kB
+dist/assets/upload-6jb04Bx6.js                                       1.13 kB │ gzip:   0.49 kB
+dist/assets/useInfiniteQuery-7JPLZ0PR.js                             1.17 kB │ gzip:   0.50 kB
+dist/assets/ProtectedSecRoute-kTx8EdI8.js                            1.17 kB │ gzip:   0.55 kB
+dist/assets/EditPartySecondary-bg_S-5ey.js                           1.22 kB │ gzip:   0.69 kB
+dist/assets/VouchersList-LgcNPllo.js                                 1.25 kB │ gzip:   0.63 kB
+dist/assets/PrintModal-4xugESaW.js                                   1.28 kB │ gzip:   0.58 kB
+dist/assets/EditProductSecondary-SjB5rqd-.js                         1.35 kB │ gzip:   0.74 kB
+dist/assets/PartySettings-8q2E7oDR.js                                1.37 kB │ gzip:   0.53 kB
+dist/assets/RoomRegistration-xT_KFdN0.js                             1.47 kB │ gzip:   0.78 kB
+dist/assets/PartyListSecondary-C1sXvVpW.js                           1.48 kB │ gzip:   0.83 kB
+dist/assets/SettingsList-eoS9U1jE.js                                 1.48 kB │ gzip:   0.70 kB
+dist/assets/states-Dgv7Knry.js                                       1.51 kB │ gzip:   0.45 kB
+dist/assets/PaymentPrintOut-nDcuG8OT.js                              1.56 kB │ gzip:   0.85 kB
+dist/assets/ReceiptPrintOut--Cysy7i3.js                              1.57 kB │ gzip:   0.85 kB
+dist/assets/EditRoom-OBBizMSb.js                                     1.57 kB │ gzip:   0.83 kB
+dist/assets/ItemRegistration-qAm7DY-7.js                             1.59 kB │ gzip:   0.86 kB
+dist/assets/PrintOnOffTextArea-rEGIMhJJ.js                           1.61 kB │ gzip:   0.91 kB
+dist/assets/AddProductSecondary-62bY8rzQ.js                          1.64 kB │ gzip:   0.93 kB
+dist/assets/SearchGodown-z6Xt62Oq.js                                 1.66 kB │ gzip:   0.82 kB
+dist/assets/ConfigureRetailer-4Rz_91HT.js                            1.66 kB │ gzip:   0.72 kB
+dist/assets/AddOrganisation-tjcjyOJg.js                              1.70 kB │ gzip:   0.90 kB
+dist/assets/EditItem-vAR4pmed.js                                     1.75 kB │ gzip:   0.90 kB
+dist/assets/filter-eiILPOUy.js                                       1.76 kB │ gzip:   0.62 kB
+dist/assets/OrganisationList-Kao-f90P.js                             1.82 kB │ gzip:   0.81 kB
+dist/assets/index.esm-_ZkF0E_a.js                                    1.90 kB │ gzip:   0.83 kB
+dist/assets/AddPartySecondary-75Xo3vCQ.js                            1.90 kB │ gzip:   0.94 kB
+dist/assets/EditOrg-hoOeHEyL.js                                      1.91 kB │ gzip:   0.93 kB
+dist/assets/ComplementaryCashOrBank-1V5ZCJVL.js                      1.94 kB │ gzip:   0.92 kB
+dist/assets/IdProof-p5zQJXeb.js                                      2.01 kB │ gzip:   1.01 kB
+dist/assets/AllocationSeriesList-pC3O75gn.js                         2.05 kB │ gzip:   0.62 kB
+dist/assets/AddAdditionalPax-p8S607EB.js                             2.05 kB │ gzip:   1.02 kB
+dist/assets/FoodPlan-udXcYkm4.js                                     2.06 kB │ gzip:   1.03 kB
+dist/assets/VisitOfPurpose-mWqvG1by.js                               2.07 kB │ gzip:   1.02 kB
+dist/assets/HsnList-vtEumch-.js                                      2.09 kB │ gzip:   0.99 kB
+dist/assets/PrintTitleModal-M8VyrWwP.js                              2.11 kB │ gzip:   1.02 kB
+dist/assets/dialog-RWmx8Cnt.js                                       2.12 kB │ gzip:   0.82 kB
+dist/assets/sheet-LIR3iBak.js                                        2.19 kB │ gzip:   0.86 kB
+dist/assets/SourceTransactions-_0IgPlis.js                           2.23 kB │ gzip:   1.01 kB
+dist/assets/EditBooking-f1ZSpDpS.js                                  2.24 kB │ gzip:   1.20 kB
+dist/assets/BalancePage-ZpgTZb1M.js                                  2.24 kB │ gzip:   1.10 kB
+dist/assets/EditCheckOut-J2b2BFzR.js                                 2.27 kB │ gzip:   1.17 kB
+dist/assets/VoucherSeriesSettings-ymzPq2ME.js                        2.27 kB │ gzip:   0.61 kB
+dist/assets/calculateVoucherItemTotal-yI09tHYX.js                    2.31 kB │ gzip:   0.88 kB
+dist/assets/BookingPage-Bldqcsyv.js                                  2.32 kB │ gzip:   1.23 kB
+dist/assets/WarrantyCardList-_WqZ0IrJ.js                             2.34 kB │ gzip:   1.12 kB
+dist/assets/TermsAndConditionSettings-AkggjyIU.js                    2.35 kB │ gzip:   1.13 kB
+dist/assets/SourceList-wzj-4Wyj.js                                   2.38 kB │ gzip:   1.24 kB
+dist/assets/ProformaInvoicePage-kPhQqRbS.js                          2.44 kB │ gzip:   1.35 kB
+dist/assets/units-yc_9-n2q.js                                        2.45 kB │ gzip:   0.67 kB
+dist/assets/debounce-FYM3qiIG.js                                     2.48 kB │ gzip:   1.25 kB
+dist/assets/AddChargesListSecondary-JulcQ_Vc.js                      2.51 kB │ gzip:   1.09 kB
+dist/assets/CheckInPage-A5r3xQHH.js                                  2.57 kB │ gzip:   1.35 kB
+dist/assets/VoucherSeriesList-QeiLvBya.js                            2.63 kB │ gzip:   1.17 kB
+dist/assets/CheckOut-cWe2eBBb.js                                     2.65 kB │ gzip:   1.29 kB
+dist/assets/numberToWords.min-yLv1uFo5.js                            2.74 kB │ gzip:   1.34 kB
+dist/assets/DespatchTitleSettings-sFFegC13.js                        2.75 kB │ gzip:   1.30 kB
+dist/assets/BarcodeFormat-nB5z6yrW.js                                2.76 kB │ gzip:   1.32 kB
+dist/assets/OutstandingDetails-FlsgHZ7G.js                           2.77 kB │ gzip:   1.18 kB
+dist/assets/FooterButton-S1HrwXmP.js                                 2.82 kB │ gzip:   1.10 kB
+dist/assets/PartyFilterList-yEO_XyMG.js                              3.12 kB │ gzip:   1.31 kB
+dist/assets/tabs-aFtnCTlI.js                                         3.18 kB │ gzip:   1.34 kB
+dist/assets/index.esm-pA4jFYJ2.js                                    3.24 kB │ gzip:   1.16 kB
+dist/assets/OrderSettings-26Ejr2an.js                                3.24 kB │ gzip:   1.31 kB
+dist/assets/index.esm-YIJ5_09y.js                                    3.35 kB │ gzip:   1.41 kB
+dist/assets/OrderSummary-qRM8Dj5H.js                                 3.45 kB │ gzip:   1.23 kB
+dist/assets/AddCash-AuWUrGMh.js                                      3.47 kB │ gzip:   1.38 kB
+dist/assets/BalanceDetails-HaYVQlrL.js                               3.50 kB │ gzip:   1.54 kB
+dist/assets/VoucherPdfInitiatorThreeInch-BiMycH4R.js                 3.54 kB │ gzip:   1.33 kB
+dist/assets/Hsn-jyzNPidt.js                                          3.62 kB │ gzip:   1.33 kB
+dist/assets/BarcodeModal-xIKMTt9Y.js                                 3.68 kB │ gzip:   1.33 kB
+dist/assets/SearchBar--9BjyrmK.js                                    3.69 kB │ gzip:   1.54 kB
+dist/assets/DashboardTransaction-cJ5cgz19.js                         3.70 kB │ gzip:   1.41 kB
+dist/assets/EditChecking-wL1MiipZ.js                                 3.98 kB │ gzip:   1.86 kB
+dist/assets/BarcodeList-IeT9-BpL.js                                  4.04 kB │ gzip:   1.71 kB
+dist/assets/CustomerSearchInPutBox-0oXxkUva.js                       4.05 kB │ gzip:   1.83 kB
+dist/assets/SettingsCard-nUtuVek-.js                                 4.08 kB │ gzip:   1.81 kB
+dist/assets/InvoiceSettings-_2yBTHl2.js                              4.20 kB │ gzip:   1.53 kB
+dist/assets/AdditionalChargesSecondary-_99rZB1i.js                   4.21 kB │ gzip:   1.45 kB
+dist/assets/AccVoucherInitialPage-TLb9d1Gj.js                        4.26 kB │ gzip:   1.76 kB
+dist/assets/EditHsn-HmV6cZ9x.js                                      4.45 kB │ gzip:   1.62 kB
+dist/assets/ProductDetails-YlLTNdYu.js                               4.50 kB │ gzip:   1.59 kB
+dist/assets/taxCalculator-ubn33rBa.js                                4.53 kB │ gzip:   1.59 kB
+dist/assets/EmailSettings-yi2JJSgv.js                                4.56 kB │ gzip:   1.79 kB
+dist/assets/RemoveReduxData-oN0aVU2v.js                              4.56 kB │ gzip:   1.53 kB
+dist/assets/StockItemSettings-cciyj1VW.js                            4.56 kB │ gzip:   1.51 kB
+dist/assets/PendingOrders-R3J1J-5w.js                                4.67 kB │ gzip:   1.91 kB
+dist/assets/index.esm-sR6KCeAO.js                                    4.82 kB │ gzip:   1.33 kB
+dist/assets/StockItem-dOUYf-E2.js                                    4.95 kB │ gzip:   1.65 kB
+dist/assets/SalesSummary-sW1PMYHl.js                                 4.97 kB │ gzip:   1.80 kB
+dist/assets/AccVoucherInitialPageEdit-bZkv_cGI.js                    4.99 kB │ gzip:   2.09 kB
+dist/assets/SaleOrderPrintConfiguration-DJB-86NE.js                  5.01 kB │ gzip:   1.47 kB
+dist/assets/AddSubGroup-7Ck_U3T_.js                                  5.11 kB │ gzip:   2.03 kB
+dist/assets/RoomList-YkaJ5R0z.js                                     5.12 kB │ gzip:   2.05 kB
+dist/assets/SecUserCreationForm-zjPFSOm2.js                          5.14 kB │ gzip:   1.54 kB
+dist/assets/AccVoucherDetails-DII173sE.js                            5.22 kB │ gzip:   1.57 kB
+dist/assets/TableMaster-EB9eQFYw.js                                  5.22 kB │ gzip:   1.87 kB
+dist/assets/DateRange-p-9QJ6L0.js                                    5.42 kB │ gzip:   1.98 kB
+dist/assets/PartyStatement-mJD4NMtA.js                               5.50 kB │ gzip:   1.57 kB
+dist/assets/AllocateTransaction-AgEjNe2G.js                          5.54 kB │ gzip:   1.99 kB
+dist/assets/PartyListComponent-LV3uYb-2.js                           5.93 kB │ gzip:   2.12 kB
+dist/assets/VoucherSettings-wZZwUgR9.js                              6.04 kB │ gzip:   2.40 kB
+dist/assets/hotelHelper-6zIWy6KL.js                                  6.05 kB │ gzip:   1.74 kB
+dist/assets/StockRegister--k5wB-Wo.js                                6.06 kB │ gzip:   2.15 kB
+dist/assets/RoomSubDetailsManagement-sfLv_IyG.js                     6.09 kB │ gzip:   2.15 kB
+dist/assets/ReceiptPrintOutForm-w9o1E4aa.js                          6.33 kB │ gzip:   1.47 kB
+dist/assets/OutstandingSummary-b40j8sJE.js                           6.38 kB │ gzip:   1.99 kB
+dist/assets/TouchInput-Y8bsCTd9.js                                   6.43 kB │ gzip:   2.65 kB
+dist/assets/RestuarentSettings-ohnDwnO1.js                           6.48 kB │ gzip:   1.99 kB
+dist/assets/accordion-kdTU58dk.js                                    6.59 kB │ gzip:   2.46 kB
+dist/assets/WarrantyCard-rhjcccxL.js                                 6.63 kB │ gzip:   2.56 kB
+dist/assets/VoucherDetailsActionButtons-km4hQpzy.js                  7.38 kB │ gzip:   2.88 kB
+dist/assets/Payment-K1sEokjo.js                                      7.41 kB │ gzip:   2.30 kB
+dist/assets/OutstandingListOfPaymentForEdit-cAkshKNp.js              7.53 kB │ gzip:   2.85 kB
+dist/assets/OrderConfigurationsSecondary-gAlg6HjG.js                 7.53 kB │ gzip:   2.67 kB
+dist/assets/ItemList-BB3R4Dho.js                                     7.67 kB │ gzip:   2.91 kB
+dist/assets/Itemwisereport-rBWIwVLi.js                               7.83 kB │ gzip:   2.62 kB
+dist/assets/BankingManagement-8H8XPbTB.js                            7.84 kB │ gzip:   1.96 kB
+dist/assets/PaymentModeTile-t6_1jzm4.js                              7.93 kB │ gzip:   2.21 kB
+dist/assets/ReceiptInvoicepage-SIGEofwt.js                           7.96 kB │ gzip:   2.63 kB
+dist/assets/FoodPlanReportPage -HY-oK5HM.js                          8.24 kB │ gzip:   2.57 kB
+dist/assets/popover-Fc_5r1Oi.js                                      8.57 kB │ gzip:   3.11 kB
+dist/assets/RoomRegisterComponent-iQk32Veo.js                        8.69 kB │ gzip:   2.13 kB
+dist/assets/HeaderTile--DxPPv4Y.js                                   8.93 kB │ gzip:   3.21 kB
+dist/assets/Outstanding-Uv3orot6.js                                  8.96 kB │ gzip:   2.79 kB
+dist/assets/AllocateCompany-hiGYeaj0.js                              9.01 kB │ gzip:   2.94 kB
+dist/assets/salesReturnDraft-CpFZNxTY.js                             9.34 kB │ gzip:   3.32 kB
+dist/assets/TouristReport -r8_AQXAe.js                               9.38 kB │ gzip:   2.65 kB
+dist/assets/ProductSubDetailsForm-iWzJlbfP.js                        9.78 kB │ gzip:   3.13 kB
+dist/assets/VoucherSection-4OLbxfYr.js                               9.86 kB │ gzip:   4.03 kB
+dist/assets/AllocatePriceLevel-_ypEH3Gm.js                          10.00 kB │ gzip:   3.17 kB
+dist/assets/SummaryReport-gxhJ1hdx.js                               10.02 kB │ gzip:   3.62 kB
+dist/assets/Categoryreportres-t-bbMvP2.js                           10.41 kB │ gzip:   3.23 kB
+dist/assets/AllocateGodown-VbF_4mg3.js                              10.57 kB │ gzip:   3.35 kB
+dist/assets/ProductListSecondary-Kbxanyrq.js                        11.04 kB │ gzip:   4.44 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+dist/assets/index.esm-q48fgQSb.js                                   11.08 kB │ gzip:   3.78 kB
+dist/assets/AllocateVoucherSeries-GXFuflyV.js                       11.16 kB │ gzip:   3.53 kB
+dist/assets/AllocateSubGroup-D4D_DMol.js                            11.20 kB │ gzip:   3.33 kB
+dist/assets/voucherInitialPageEdit-2jAlDuN8.js                      11.58 kB │ gzip:   4.39 kB
+dist/assets/viewReport-VFbyNmCb.js                                  11.60 kB │ gzip:   3.57 kB
+dist/assets/KotRegisterPage-38-sRwIq.js                             11.69 kB │ gzip:   3.48 kB
+dist/assets/VoucherDetails-GwQeXqTy.js                              11.70 kB │ gzip:   3.14 kB
+dist/assets/KotPrinterSetting-ZXDzfgsh.js                           11.80 kB │ gzip:   3.54 kB
+dist/assets/AdditionalChargesModal-F9jIHVrv.js                      11.98 kB │ gzip:   3.36 kB
+dist/assets/TravelAgentReport-OyVMq-aG.js                           12.07 kB │ gzip:   3.72 kB
+dist/assets/CancellationReport-VSgbrJsl.js                          12.14 kB │ gzip:   3.68 kB
+dist/assets/VoucherSeriesForm-DqaNIS5W.js                           12.14 kB │ gzip:   2.60 kB
+dist/assets/LoginReport-rnrsM_Y0.js                                 12.26 kB │ gzip:   3.64 kB
+dist/assets/AddOpening-vbat9aD2.js                                  12.27 kB │ gzip:   3.21 kB
+dist/assets/RetailersList-ALV2niXb.js                               12.37 kB │ gzip:   3.96 kB
+dist/assets/SalesSummaryTable-HrbbutWi.js                           12.88 kB │ gzip:   3.54 kB
+dist/assets/BillToVoucher-ww5g0DvB.js                               12.89 kB │ gzip:   2.89 kB
+dist/assets/PaymentSplitting-bhfFXZPl.js                            12.92 kB │ gzip:   4.62 kB
+dist/assets/HsnForm-jURhJKyr.js                                     13.03 kB │ gzip:   2.38 kB
+dist/assets/VoucherThreeInchPdf-2vJA7uhx.js                         14.55 kB │ gzip:   3.50 kB
+dist/assets/StockRegisterDetails-4QDzoOru.js                        15.00 kB │ gzip:   4.64 kB
+dist/assets/FoSalesSummary-NJM54F72.js                              15.36 kB │ gzip:   4.34 kB
+dist/assets/kotPrintHelper-0uffI1t7.js                              15.65 kB │ gzip:   4.08 kB
+dist/assets/voucherInitialPage-iGt-KCS2.js                          16.25 kB │ gzip:   6.07 kB
+dist/assets/Checkoutpdf-rxcTdnFm.js                                 16.56 kB │ gzip:   4.13 kB
+dist/assets/PaymentAllocation-JZ0eMsnQ.js                           16.59 kB │ gzip:   5.43 kB
+dist/assets/CheckInPrint-Bt3qd5vz.js                                16.62 kB │ gzip:   3.89 kB
+dist/assets/ItemRegisterComponent-0zQDQT_U.js                       16.91 kB │ gzip:   4.44 kB
+dist/assets/LetterHeadUploadPage-I64Y0dFX.js                        17.52 kB │ gzip:   5.53 kB
+dist/assets/OccupancyCheckoutReport-A7oXHjSM.js                     17.88 kB │ gzip:   4.40 kB
+dist/assets/AddbatchInPurchase-RDImh2e0.js                          18.47 kB │ gzip:   4.96 kB
+dist/assets/AddProductsForm-QpJ0PJvD.js                             19.19 kB │ gzip:   4.41 kB
+dist/assets/EditItemVoucher-u6tfnPQp.js                             20.59 kB │ gzip:   5.47 kB
+dist/assets/SalePrintConfiguration-v-trVlTs.js                      21.17 kB │ gzip:   6.11 kB
+dist/assets/purify.es-zeYmSgJQ.js                                   21.93 kB │ gzip:   8.62 kB
+dist/assets/purify.es-RUfPDVfR.js                                   21.97 kB │ gzip:   8.74 kB
+dist/assets/AddOrgForm-KKEDOvr7.js                                  22.10 kB │ gzip:   4.64 kB
+dist/assets/isBefore-X-rzwpJb.js                                    22.58 kB │ gzip:   6.38 kB
+dist/assets/Dashboard-EAQmzi2f.js                                   23.09 kB │ gzip:   6.84 kB
+dist/assets/index-n2ypmL9W.js                                       23.29 kB │ gzip:   8.11 kB
+dist/assets/SaleRegisterPage-jbpIYUHM.js                            23.62 kB │ gzip:   6.36 kB
+dist/assets/VoucherPdfInitiator-2-YpeVbu.js                         24.09 kB │ gzip:   6.22 kB
+dist/assets/Receiptreport-w4RnwooB.js                               24.78 kB │ gzip:   6.72 kB
+dist/assets/VoucherThreeInchPdfFormat2-S8xwobVO.js                  25.57 kB │ gzip:   7.53 kB
+dist/assets/Transaction-IStXthNF.js                                 27.36 kB │ gzip:   9.20 kB
+dist/assets/AddPartyForm-aFCe8dcj.js                                28.73 kB │ gzip:   7.11 kB
+dist/assets/WarrantyCardForm -GmdviUzX.js                           30.30 kB │ gzip:  10.66 kB
+dist/assets/index.esm-pZv5J1pu.js                                   31.15 kB │ gzip:   9.89 kB
+dist/assets/qzSecurity-uMAa5xW9.js                                  32.42 kB │ gzip:   9.88 kB
+dist/assets/CheckOutPrint-fJza0nL1.js                               38.11 kB │ gzip:   8.76 kB
+dist/assets/BillSummary-LlmdMnXF.js                                 38.95 kB │ gzip:   8.47 kB
+dist/assets/select-BrAPamNM.js                                      39.02 kB │ gzip:  13.30 kB
+dist/assets/TableSelection-z2TPLRdT.js                              40.39 kB │ gzip:  12.31 kB
+dist/assets/FoodPlanComponent-twBgMdJD.js                           40.82 kB │ gzip:  10.24 kB
+dist/assets/VoucherPdf-3zYgY63D.js                                  46.02 kB │ gzip:  12.00 kB
+dist/assets/SummaryDashboard-32jTpZkv.js                            51.01 kB │ gzip:  10.88 kB
+dist/assets/VoucherAddCount-aQb8na7C.js                             56.06 kB │ gzip:  20.66 kB
+dist/assets/HotelDashboard-AQ-kp_GS.js                              61.15 kB │ gzip:  15.36 kB
+dist/assets/BillPrint-bRnZy4FV.js                                   71.12 kB │ gzip:  17.61 kB
+dist/assets/RestaurantDashboard-G2II14my.js                         74.25 kB │ gzip:  18.64 kB
+dist/assets/BookingForm-kIoPVa2j.js                                 78.52 kB │ gzip:  18.15 kB
+dist/assets/react-select.esm-BxjpufTW.js                            79.76 kB │ gzip:  28.47 kB
+dist/assets/KotPage-rlM8GYQK.js                                     83.79 kB │ gzip:  21.46 kB
+dist/assets/proxy-1iEz8VtM.js                                      113.50 kB │ gzip:  37.51 kB
+dist/assets/index-zAbjUPd2.js                                      137.79 kB │ gzip:  31.41 kB
+dist/assets/DesktopSalesOptions-9-lOrR9L.js                        139.44 kB │ gzip:  46.52 kB
+dist/assets/index.es-UWfYTyhs.js                                   149.60 kB │ gzip:  51.14 kB
+dist/assets/BookingList-YgB3NGEB.js                                166.32 kB │ gzip:  38.38 kB
+dist/assets/html2canvas.esm-wcJJHsxy.js                            201.54 kB │ gzip:  48.12 kB
+dist/assets/BarcodeScan-zYZHhAz4.js                                339.15 kB │ gzip: 101.71 kB
+dist/assets/MobilePdfViewer-6ufrrJ5U.js                            428.20 kB │ gzip: 135.70 kB
+dist/assets/xlsx.min-NVgBv5TZ.js                                   626.86 kB │ gzip: 322.55 kB
+dist/assets/helper-gr2rU674.js                                     893.83 kB │ gzip: 260.74 kB
+dist/assets/index-4pE1i3ua.js                                    1,585.01 kB │ gzip: 491.41 kB
+dist/assets/HotelFlashReport-Jn2vNUJN.js                         1,590.73 kB │ gzip: 531.96 kB
+
+PWA v0.20.0
+mode      generateSW
+precache  284 entries (8929.84 KiB)
+files generated
+  dist/sw.js
+  dist/workbox-3e911b1d.js
+✓ built in 3m 29s

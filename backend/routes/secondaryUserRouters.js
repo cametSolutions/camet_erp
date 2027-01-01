@@ -1,3 +1,5 @@
+import { authProductMaster } from '../middlewares/authProductMaster.js';
+import { authTableMaster } from "../middlewares/authTableMaster.js";
 import { createSalesTransaction } from "../controllers/salesTransactionController.js";
 import { getPartyPurchases } from "../controllers/partyPurchasesController.js";
 import { getPartySales } from "../controllers/partySalesController.js";
@@ -68,7 +70,7 @@ import { importCompanyMasters } from '../controllers/companyMasterImportControll
 import { addParty, addSubGroup, deleteParty, deleteSubGroup, editParty, editSubGroup, getSinglePartyDetails, getSubGroup, PartyList, checkoutPartyList } from '../controllers/partyController.js';
 import { addBankEntry, addCash, editBankEntry, editCash, findSourceBalance, findSourceDetails, findSourceTransactions, getBankEntryDetails, getCashDetails } from '../controllers/bankAndCashController.js';
 import { addAditionalCharge, deleteAdditionalCharge, EditAditionalCharge, fetchAdditionalCharges, fetchSingleAdditionalCharge } from '../controllers/additionalChargeContoller.js';
-import { createVoucherSeries, getSeriesByVoucher, deleteVoucherSeriesById, editVoucherSeriesById, makeTheSeriesAsCurrentlySelected, } from '../controllers/voucherSeriesController.js';
+import { requireVoucherSeriesReadAccess, requireVoucherMasterAccess, createVoucherSeries, getSeriesByVoucher, deleteVoucherSeriesById, editVoucherSeriesById, makeTheSeriesAsCurrentlySelected, } from '../controllers/voucherSeriesController.js';
 
 //hotel controller
 import {
@@ -128,7 +130,7 @@ router.get('/fetchBanks/:cmp_id', authSecondary, secondaryIsBlocked, companyAuth
 router.get('/PartyList/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, PartyList)
 router.get('/singlecheckoutpartylist/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, checkoutPartyList)
 router.post('/addParty', authSecondary, secondaryIsBlocked, addParty)
-router.get('/getProducts/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, getProducts)
+router.get('/getProducts/:cmp_id', authProductMaster, secondaryIsBlocked, companyAuthentication, getProducts)
 router.get('/getAllProductsForExcel/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, getAllProductsForExcel)
 router.get('/stockregisterSummary/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, getstockDetails)
 router.post('/createSaleOrder', authSecondary, secondaryIsBlocked, createInvoice)
@@ -141,10 +143,10 @@ router.get('/fetchHsn/:cmp_id', companyAuthentication, fetchHsn)
 router.post('/addDataToOrg/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, addDataToOrg)
 router.post('/editDataInOrg/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, editDataInOrg)
 router.post('/deleteDataInOrg/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, deleteDataInOrg)
-router.post('/addProduct', authSecondary, secondaryIsBlocked, addProduct)
-router.get('/productDetails/:id', authSecondary, secondaryIsBlocked, productDetails)
-router.post('/editProduct/:id', authSecondary, secondaryIsBlocked, editProduct)
-router.delete('/deleteProduct/:id', authSecondary, secondaryIsBlocked, deleteProduct)
+router.post('/addProduct', authProductMaster, secondaryIsBlocked, addProduct)
+router.get('/productDetails/:id', authProductMaster, secondaryIsBlocked, productDetails)
+router.post('/editProduct/:id', authProductMaster, secondaryIsBlocked, editProduct)
+router.delete('/deleteProduct/:id', authProductMaster, secondaryIsBlocked, deleteProduct)
 router.post('/saveOrderNumber/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, saveOrderNumber)
 router.get('/getSaleOrderDetails/:id', authSecondary, secondaryIsBlocked, getInvoiceDetails)
 router.post('/editSaleOrder/:id', authSecondary, secondaryIsBlocked, editInvoice)
@@ -341,11 +343,11 @@ router.get('/getPartyOpening/:cmp_id/:partyId', authSecondary, secondaryIsBlocke
 
 
 /// voucher series rotes
-router.get('/getSeriesByVoucher/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, getSeriesByVoucher)
-router.post('/createVoucherSeries/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, createVoucherSeries)
-router.delete('/deleteVoucherSeriesById/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, deleteVoucherSeriesById)
-router.put('/editVoucherSeriesById/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, editVoucherSeriesById)
-router.put('/makeTheSeriesAsCurrentlySelected/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, makeTheSeriesAsCurrentlySelected)
+router.get('/getSeriesByVoucher/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, requireVoucherSeriesReadAccess, getSeriesByVoucher)
+router.post('/createVoucherSeries/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, requireVoucherMasterAccess, createVoucherSeries)
+router.delete('/deleteVoucherSeriesById/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, requireVoucherMasterAccess, deleteVoucherSeriesById)
+router.put('/editVoucherSeriesById/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, requireVoucherMasterAccess, editVoucherSeriesById)
+router.put('/makeTheSeriesAsCurrentlySelected/:cmp_id', authSecondary, secondaryIsBlocked, companyAuthentication, requireVoucherMasterAccess, makeTheSeriesAsCurrentlySelected)
 
 
 ///// warranty a cards
@@ -415,11 +417,11 @@ router.get('/getAllRoomsWithStatus/:cmp_id', authSecondary, getAllRoomsWithStatu
 router.put("/updateStatus/:id", authSecondary, updateRoomStatus);
 router.get("/getPaymentType/:cmp_id", authSecondary, secondaryIsBlocked, getPaymentType)
 router.get("/getSeriesByVoucherForSaleAndReceipt/:cmp_id", authSecondary, secondaryIsBlocked)
-router.post("/Table/:cmp_id", authSecondary, saveTableNumber)
-router.put('/updateTable/:id', authSecondary, updateTable);
-router.get('/getTable/:cmp_id', authSecondary, getTables);
+router.post("/Table/:cmp_id", authTableMaster, saveTableNumber)
+router.put('/updateTable/:id', authTableMaster, updateTable);
+router.get('/getTable/:cmp_id', authTableMaster, getTables);
 
-router.delete('/deleteTable/:id', authSecondary,deleteTable);
+router.delete('/deleteTable/:id', authTableMaster,deleteTable);
 // router.get("/getSalePrintData/:cmp_id/:saleId",authSecondary,secondaryIsBlocked,getSalePrintData)
 router.get("/getSalePrintData/:cmp_id/:kotId",authSecondary,secondaryIsBlocked,getSalePrintData)
 router.put('/updateTableStatus/:cmp_id/:tableNumber',authSecondary,updateTableStatus )

@@ -11,6 +11,7 @@ import reportImg from "../../assets/images/reports.png";
 import hotelImg from "../../assets/images/hotel.png";
 import restaurantImg from "../../assets/images/restaurant.png";
 import Mixologist from "../../assets/images/Mixologist.jpg"
+import laundryImg from "../../assets/images/laundry.svg";
 import api from "@/api/api";
 
 const BAR_APP_URL = import.meta.env.VITE_BAR_APP_URL;
@@ -166,11 +167,19 @@ if (organization?.industry === 6) {
     },
     {
       icon: Mixologist,
-      subtitle: "Restaurant $ Bar Management",
+      subtitle: "Restaurant & Bar",
       // The bar POS is a separate application, so it must be opened by URL
       // instead of through the ERP's React Router.
       link: BAR_APP_URL,
       isBarSsoLaunch: true,
+      launchSource: "bar",
+    },
+    {
+      icon: laundryImg,
+      subtitle: "Laundry",
+      link: BAR_APP_URL,
+      isBarSsoLaunch: true,
+      launchSource: "laundry",
     },
   
     {
@@ -233,10 +242,13 @@ else {
       {cards.map((card, index) => (
         <div
           key={index}
-          onClick={() => handleLinkClick(card.link, card.isBarSsoLaunch)}
-          className="flex flex-wrap"
+          onClick={() =>
+            card.link &&
+            handleLinkClick(card.link, card.isBarSsoLaunch, card.launchSource)
+          }
+          className={`flex flex-wrap ${card.link ? "" : "cursor-default"}`}
         >
-          <div className="w-full cursor-pointer relative">
+          <div className={`w-full relative ${card.link ? "cursor-pointer" : "cursor-default"}`}>
             <div className="flex items-center px-2 py-4 shadow-md rounded-md hover:shadow-lg transition-all duration-300 ease-in-out transform hover:-translate-y-0.5">
               <div className="bg-white p-1.5 rounded-lg flex justify-center items-center w-12 h-12 md:w-14 md:h-14 shadow-lg relative">
                 <img src={card.icon} alt={card.title} className="" />

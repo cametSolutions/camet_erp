@@ -14,25 +14,33 @@ export const createDefaultVoucherSeries = async ({ companyId, ownerId, session }
     "stockTransfer",
     "receipt",
     "payment",
+    "memoRandom",
+    "bot",
   ];
 
-  const seriesDocs = voucherTypes.map((voucherType) => ({
-    cmp_id: companyId,
-    Primary_user_id: ownerId,
-    voucherType,
-    series: [
-      {
-        seriesName: "Default Series",
-        prefix: "",
-        suffix: "",
-        currentNumber: 1,
-        widthOfNumericalPart: 1,
-        isDefault: true,
-      },
-    ],
-  }));
-
-  await VoucherSeries.insertMany(seriesDocs, { session });
+  // Sequential writes support the company-creation transaction and safe reruns.
+  for (const voucherType of voucherTypes) {
+    const filter = { cmp_id: companyId, Primary_user_id: ownerId, voucherType };
+    const defaultSeries = {
+      _id: new mongoose.Types.ObjectId(),
+      seriesName: "Default Series",
+      prefix: "",
+      suffix: "",
+      currentNumber: 1,
+      lastUsedNumber: 1,
+      widthOfNumericalPart: 1,
+      isDefault: true,
+      currentlySelected: false,
+      ...(voucherType === "memoRandom" ? { under: "restaurant" } : voucherType === "bot" ? { under: "bar" } : {}),
+    };
+    await VoucherSeries.updateOne(filter, {
+      $setOnInsert: { ...filter, series: [defaultSeries] },
+    }, { upsert: true, session });
+    // Preserve custom/current series and issued numbers if a default is missing.
+    await VoucherSeries.updateOne({ ...filter, "series.isDefault": { $ne: true } }, {
+      $push: { series: defaultSeries },
+    }, { session });
+  }
 
   return true;
 };
@@ -85,6 +93,7 @@ export const defaultConfigurations = [
     gdnEnabled: false,
     taxInclusive: false,
     addRateWithTax: {
+      barSale: false,
       saleOrder: false,
       sale: false,
     },

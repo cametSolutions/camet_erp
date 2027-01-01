@@ -15,6 +15,11 @@ const productSchema = new mongoose.Schema({
  
 },
 
+  productType: { type: String, enum: ["general", "food", "beverage", "laundry"], default: "general" },
+  additional_unit: { type: String },
+  additional_unit_conversion: { type: Number },
+  galleryImageId: { type: String },
+
   product_image: {
     type: String, // Store Cloudinary URL
     default: "",
@@ -76,6 +81,7 @@ const productSchema = new mongoose.Schema({
     default: false,
   },
 
+  hsn_id: { type: mongoose.Schema.Types.ObjectId, ref: "Hsn", default: null },
   hsn_code: {
     type: String,
   },
@@ -97,8 +103,15 @@ const productSchema = new mongoose.Schema({
       },
       pricerate: {
         type: Number,
-        required: true,
+        required: function () { return !this.unitPrices?.length; },
       },
+      unitPrices: [{
+        unit: { type: String, required: true, validate: (value) => value.trim().length > 0 },
+        quantity: { type: Number, required: true, validate: { validator: (value) => Number.isFinite(value) && value > 0, message: "Quantity must be positive" } },
+        // Explicit null represents a cleared Bar price; omission still requires a rate.
+        pricerate: { type: Number, required: function () { return this.pricerate !== null; }, validate: (value) => value === null || (Number.isFinite(value) && value >= 0) },
+        happyHourRate: { type: Number, default: null, validate: (value) => value === null || (Number.isFinite(value) && value >= 0) },
+      }],
       priceDisc: {
         type: Number,
         default: 0,

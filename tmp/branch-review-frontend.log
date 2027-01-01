@@ -1,0 +1,325 @@
+TAP version 13
+# Subtest: inserts at caret and replaces selected text
+ok 1 - inserts at caret and replaces selected text
+  ---
+  duration_ms: 5.588
+  ...
+# Subtest: backspace removes selection or previous character and clear resets
+ok 2 - backspace removes selection or previous character and clear resets
+  ---
+  duration_ms: 0.5388
+  ...
+# Subtest: integer/mobile fields reject decimals, signs and letters, and honor length
+ok 3 - integer/mobile fields reject decimals, signs and letters, and honor length
+  ---
+  duration_ms: 2.2561
+  ...
+# Subtest: fractional quantities allow intermediate decimals and reject a second dot
+ok 4 - fractional quantities allow intermediate decimals and reject a second dot
+  ---
+  duration_ms: 0.6191
+  ...
+# Subtest: numeric upper bounds apply, including replacing a selection
+ok 5 - numeric upper bounds apply, including replacing a selection
+  ---
+  duration_ms: 0.4902
+  ...
+# Subtest: quick customer creation uses the company's Sundry Debtors ID and trimmed name
+ok 6 - quick customer creation uses the company's Sundry Debtors ID and trimmed name
+  ---
+  duration_ms: 5.2856
+  ...
+# Subtest: missing Sundry Debtors never sends a create request
+ok 7 - missing Sundry Debtors never sends a create request
+  ---
+  duration_ms: 2.3179
+  ...
+# Subtest: blank customer names do not call the API
+ok 8 - blank customer names do not call the API
+  ---
+  duration_ms: 2.3256
+  ...
+# Subtest: failed creates propagate without selecting a fabricated customer
+ok 9 - failed creates propagate without selecting a fabricated customer
+  ---
+  duration_ms: 0.7118
+  ...
+# Subtest: quick supplier creation uses the company's Sundry Creditors ID and trimmed name
+ok 10 - quick supplier creation uses the company's Sundry Creditors ID and trimmed name
+  ---
+  duration_ms: 4.6738
+  ...
+# Subtest: missing Sundry Creditors never sends a create request
+ok 11 - missing Sundry Creditors never sends a create request
+  ---
+  duration_ms: 2.5428
+  ...
+# Subtest: Qty All copies original rates, taxes and stock identities without mutating the sale
+ok 12 - Qty All copies original rates, taxes and stock identities without mutating the sale
+  ---
+  duration_ms: 13.0544
+  ...
+# Subtest: partial return quantities recalculate amounts and preserve actual/billed ratios
+ok 13 - partial return quantities recalculate amounts and preserve actual/billed ratios
+  ---
+  duration_ms: 0.8222
+  ...
+# Subtest: zero quantity rows are excluded from selected credit quantities
+ok 14 - zero quantity rows are excluded from selected credit quantities
+  ---
+  duration_ms: 0.9436
+  ...
+# Subtest: negative and non-finite return quantities are rejected
+ok 15 - negative and non-finite return quantities are rejected
+  ---
+  duration_ms: 1.6599
+  ...
+# Subtest: inclusive-tax sale rate remains inclusive in the credit note
+ok 16 - inclusive-tax sale rate remains inclusive in the credit note
+  ---
+  duration_ms: 1.4576
+  ...
+# Subtest: multiple sales combine matching rows and preserve total and actual quantities
+ok 17 - multiple sales combine matching rows and preserve total and actual quantities
+  ---
+  duration_ms: 3.7824
+  ...
+# Subtest: any differing rate, discount, tax, or inclusive setting remains separate
+ok 18 - any differing rate, discount, tax, or inclusive setting remains separate
+  ---
+  duration_ms: 5.4513
+  ...
+# Subtest: equal amount discounts accumulate without changing the returned value
+ok 19 - equal amount discounts accumulate without changing the returned value
+  ---
+  duration_ms: 1.2362
+  ...
+# Subtest: matching items retain separate godown and batch destinations
+ok 20 - matching items retain separate godown and batch destinations
+  ---
+  duration_ms: 1.3748
+  ...
+# Subtest: returns cannot exceed original quantity and leave source history unchanged
+ok 21 - returns cannot exceed original quantity and leave source history unchanged
+  ---
+  duration_ms: 2.1995
+  ...
+# Subtest: each stock row is capped even when the overall product quantity is within the sale total
+ok 22 - each stock row is capped even when the overall product quantity is within the sale total
+  ---
+  duration_ms: 0.7114
+  ...
+# Subtest: adding from two godowns keeps stock identities and fractional quantities separate
+ok 23 - adding from two godowns keeps stock identities and fractional quantities separate
+  ---
+  duration_ms: 19.3456
+  ...
+# Subtest: re-adding a removed godown matches identity instead of another godown's array index
+ok 24 - re-adding a removed godown matches identity instead of another godown's array index
+  ---
+  duration_ms: 2.497
+  ...
+# Subtest: changing price level recalculates taxes and keeps quantities and discounts
+ok 25 - changing price level recalculates taxes and keeps quantities and discounts
+  ---
+  duration_ms: 1.9791
+  ...
+# Subtest: inclusive rates, cess and zero-rate rows use the ERP calculation independently
+ok 26 - inclusive rates, cess and zero-rate rows use the ERP calculation independently
+  ---
+  duration_ms: 2.7503
+  ...
+# Subtest: inactive godown rows do not contribute stale discounts or totals
+ok 27 - inactive godown rows do not contribute stale discounts or totals
+  ---
+  duration_ms: 3.3193
+  ...
+# Subtest: entry tax checkbox switches between inclusive and exclusive amounts
+ok 28 - entry tax checkbox switches between inclusive and exclusive amounts
+  ---
+  duration_ms: 4.5134
+  ...
+# Subtest: unchecking inclusive tax overrides stored inclusive godown flags
+ok 29 - unchecking inclusive tax overrides stored inclusive godown flags
+  ---
+  duration_ms: 1.6589
+  ...
+# Subtest: entry loads the edit modal's saved flag before product defaults
+ok 30 - entry loads the edit modal's saved flag before product defaults
+  ---
+  duration_ms: 0.4306
+  ...
+# Subtest: voucher item rate matching separates different rates, tax flags and discounted rows
+ok 31 - voucher item rate matching separates different rates, tax flags and discounted rows
+  ---
+  duration_ms: 2.3437
+  ...
+# Subtest: rate-aware item matching is reusable for purchases, credit notes, and debit notes
+ok 32 - rate-aware item matching is reusable for purchases, credit notes, and debit notes
+  ---
+  duration_ms: 1.8048
+  ...
+# Subtest: return draft preserves selected quantities and sale history
+ok 33 - return draft preserves selected quantities and sale history
+  ---
+  duration_ms: 10.7207
+  ...
+# Subtest: returns appear beside sale items without mutating the sale payload or totals
+ok 34 - returns appear beside sale items without mutating the sale payload or totals
+  ---
+  duration_ms: 1.2157
+  ...
+# Subtest: saved credit note rows remain visible with the saved credit note number
+ok 35 - saved credit note rows remain visible with the saved credit note number
+  ---
+  duration_ms: 2.8551
+  ...
+# Subtest: saving uses a credit note series and sends only return items to createCreditNote
+ok 36 - saving uses a credit note series and sends only return items to createCreditNote
+  ---
+  duration_ms: 5.3234
+  ...
+# Subtest: save failures preserve pending return products
+ok 37 - save failures preserve pending return products
+  ---
+  duration_ms: 2.1306
+  ...
+# Subtest: missing credit note series blocks saving without posting
+ok 38 - missing credit note series blocks saving without posting
+  ---
+  duration_ms: 0.6918
+  ...
+# Subtest: mismatched customers cannot create or save return drafts
+ok 39 - mismatched customers cannot create or save return drafts
+  ---
+  duration_ms: 1.3502
+  ...
+# Subtest: empty product selection cannot be imported
+ok 40 - empty product selection cannot be imported
+  ---
+  duration_ms: 0.4463
+  ...
+# Subtest: return state stays separate from sales and clears when the customer changes
+ok 41 - return state stays separate from sales and clears when the customer changes
+  ---
+  duration_ms: 78.8108
+  ...
+# Subtest: saved credit notes cannot be submitted again
+ok 42 - saved credit notes cannot be submitted again
+  ---
+  duration_ms: 1.1761
+  ...
+# Subtest: return products are first even when there are many normal sale rows
+ok 43 - return products are first even when there are many normal sale rows
+  ---
+  duration_ms: 0.6889
+  ...
+# Subtest: import keys work when randomUUID is unavailable on an HTTP origin
+ok 44 - import keys work when randomUUID is unavailable on an HTTP origin
+  ---
+  duration_ms: 0.4725
+  ...
+# Subtest: return saving accepts the JSON-encoded date initialized by the Sales page
+ok 45 - return saving accepts the JSON-encoded date initialized by the Sales page
+  ---
+  duration_ms: 1.1088
+  ...
+# Subtest: Save Transaction includes unsaved returns separately and excludes already-saved notes
+ok 46 - Save Transaction includes unsaved returns separately and excludes already-saved notes
+  ---
+  duration_ms: 5.3233
+  ...
+# Subtest: unchanged transaction retry preserves its ID, while edited products get a new ID
+ok 47 - unchanged transaction retry preserves its ID, while edited products get a new ID
+  ---
+  duration_ms: 1.1722
+  ...
+# Subtest: three sales show one merged A while retaining both original invoice quantities
+ok 48 - three sales show one merged A while retaining both original invoice quantities
+  ---
+  duration_ms: 3.2141
+  ...
+# Subtest: remove A from S1 excludes S1, leaving S2's A and B and S3's D
+ok 49 - remove A from S1 excludes S1, leaving S2's A and B and S3's D
+  ---
+  duration_ms: 1.3725
+  ...
+# Subtest: removing both A quantities excludes S1 but keeps S2 for its B
+ok 50 - removing both A quantities excludes S1 but keeps S2 for its B
+  ---
+  duration_ms: 1.2458
+  ...
+# Subtest: partial source removal scales taxes and actual quantities and rejects increases
+ok 51 - partial source removal scales taxes and actual quantities and rejects increases
+  ---
+  duration_ms: 0.875
+  ...
+# Subtest: same product at different sale rates has one display row and retains source values
+ok 52 - same product at different sale rates has one display row and retains source values
+  ---
+  duration_ms: 2.1063
+  ...
+# Subtest: modal decrement requires choosing which original sale loses one unit
+ok 53 - modal decrement requires choosing which original sale loses one unit
+  ---
+  duration_ms: 2.722
+  ...
+# Subtest: modal removing both merged A units drops S1 and keeps S2's other product
+ok 54 - modal removing both merged A units drops S1 and keeps S2's other product
+  ---
+  duration_ms: 1.8347
+  ...
+# Subtest: modal disallows increasing quantities and can remove the last return product
+ok 55 - modal disallows increasing quantities and can remove the last return product
+  ---
+  duration_ms: 2.2204
+  ...
+# Subtest: review starts with available 4 after 6 of 10 sold were saved as returns
+ok 56 - review starts with available 4 after 6 of 10 sold were saved as returns
+  ---
+  duration_ms: 3.2162
+  ...
+# Subtest: pending returns reserve quantity before another import and saved badges are not deducted twice
+ok 57 - pending returns reserve quantity before another import and saved badges are not deducted twice
+  ---
+  duration_ms: 0.5099
+  ...
+# Subtest: fully returned products cannot prepare another credit note
+ok 58 - fully returned products cannot prepare another credit note
+  ---
+  duration_ms: 0.3146
+  ...
+# Subtest: sales cancellation endpoint exists in the actual backend router
+ok 59 - sales cancellation endpoint exists in the actual backend router
+  ---
+  duration_ms: 2.6993
+  ...
+# Subtest: saleOrder cancellation endpoint exists in the actual backend router
+ok 60 - saleOrder cancellation endpoint exists in the actual backend router
+  ---
+  duration_ms: 0.3474
+  ...
+# Subtest: creditNote cancellation endpoint exists in the actual backend router
+ok 61 - creditNote cancellation endpoint exists in the actual backend router
+  ---
+  duration_ms: 0.3544
+  ...
+# Subtest: debitNote cancellation endpoint exists in the actual backend router
+ok 62 - debitNote cancellation endpoint exists in the actual backend router
+  ---
+  duration_ms: 0.3314
+  ...
+# Subtest: performaInvoice cancellation endpoint exists in the actual backend router
+ok 63 - performaInvoice cancellation endpoint exists in the actual backend router
+  ---
+  duration_ms: 0.7206
+  ...
+1..63
+# tests 63
+# suites 0
+# pass 63
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 767.585

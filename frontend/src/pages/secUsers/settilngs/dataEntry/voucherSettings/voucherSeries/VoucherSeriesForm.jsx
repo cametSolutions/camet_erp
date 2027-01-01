@@ -119,6 +119,8 @@ const VoucherSeriesForm = () => {
       payload = {
         seriesId: series._id,
         updatedSeries: formData,
+        expectedCurrentNumber: series.currentNumber,
+        expectedLastUsedNumber: series.lastUsedNumber,
       };
       url = `/api/sUsers/editVoucherSeriesById/${cmp_id}`;
       method = "put";
