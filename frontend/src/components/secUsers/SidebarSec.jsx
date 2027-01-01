@@ -33,6 +33,8 @@ import { GrInfo } from "react-icons/gr";
 import { IoMdPower } from "react-icons/io";
 import { BsFillBuildingsFill } from "react-icons/bs";
 import { SlUserFollow } from "react-icons/sl";
+import { RiBox3Fill } from "react-icons/ri";
+import { TiUserAdd } from "react-icons/ti";
 import LogoutModal from "../common/modal/LogoutModal";
 import { isAdminUser } from "@/utils/permissions";
 import SubscriptionExpiryAlert from "@/components/common/SubscriptionExpiryAlert";
@@ -47,6 +49,9 @@ function SidebarSec({ showBar, hideOnDesktop = false }) {
   const [role, setRole] = useState("user");
   const [open, setOpen] = useState(true);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [expandedSections, setExpandedSections] = useState({
+    productMaster: false,
+  });
   const selectedTab = localStorage.getItem("selectedSecondatSidebarTab");
   const storedUserData = JSON.parse(localStorage.getItem("sUserData"));
   const permission = useSelector((state) => state?.permissionData?.permissions);
@@ -149,6 +154,39 @@ function SidebarSec({ showBar, hideOnDesktop = false }) {
     // canAccess("/sUsers/settings")
   ) {
     const additionalTabs = [];
+    const hasStockAndLedgerMasters = [3, 6, 7, 8, 9].includes(org?.industry);
+
+    if (hasStockAndLedgerMasters) {
+      additionalTabs.push(
+        {
+          tab: "productMaster",
+          icon: <RiBox3Fill />,
+          label: "Product Master",
+          section: "productMaster",
+          subItems: [
+            { to: "/sUsers/productList", tab: "products", label: "Products" },
+            { to: "/sUsers/brand", tab: "brand", label: "Brand" },
+            { to: "/sUsers/category", tab: "category", label: "Category" },
+            {
+              to: "/sUsers/subcategory",
+              tab: "subcategory",
+              label: "Subcategory",
+            },
+            { to: "/sUsers/hsnList", tab: "hsn", label: "Tax Classification" },
+            { to: "/sUsers/pricelevel", tab: "priceLevel", label: "Price Level" },
+            { to: "/sUsers/godown", tab: "godown", label: "Location / Godown" },
+            { to: "/sUsers/barcodeList", tab: "barcode", label: "Barcode Management" },
+          ],
+        },
+        {
+          to: "/sUsers/partyList",
+          tab: "customerMaster",
+          icon: <TiUserAdd />,
+          label: "Customer Master",
+        }
+      );
+    }
+
     {(permission?.settings || storedUserData?.role === "admin") && 
   
     additionalTabs.push({
@@ -238,6 +276,13 @@ function SidebarSec({ showBar, hideOnDesktop = false }) {
     localStorage.removeItem("SecondaryTransactionStartDate");
   };
 
+  const toggleSection = (section) => {
+    setExpandedSections((current) => ({
+      ...current,
+      [section]: !current[section],
+    }));
+  };
+
   const handleLogoutClick = () => {
     setShowLogoutModal(true);
   };
@@ -301,60 +346,83 @@ function SidebarSec({ showBar, hideOnDesktop = false }) {
     tab,
     expandedSections,
     handleSidebarItemClick,
+    toggleSection,
   }) => {
-    return (
-      <>
-        <Link to={item.to}>
-          <span
-            onClick={() => {
-              if (item.tab === "logout") {
-                handleLogoutClick();
-              } else {
-                handleSidebarItemClick(item.tab);
-              }
-            }}
-            className={`${
-              tab === item.tab
-                ? `text-blue-500 ${
-                    open ? "border-r-2 border-blue-500 bg-gray-800" : ""
-                  }`
-                : "text-gray-400 hover:bg-gray-800 hover:text-white"
-            } flex items-center w-full py-2 mt-3 transition-all duration-300 transform text-[13.5px] h-10 ${
-              open && "pl-5"
-            }`}
-          >
-            {open ? (
-              <div className="flex items-center justify-between w-full">
-                <div className="flex items-center ">
-                  <span className="text-lg">{item.icon}</span>
-                  <span className=" transition-all mx-4 font-medium origin-left duration-500 ease-in-out">
-                    {item.label}
-                  </span>
-                </div>
-                <span className="mx-4 font-medium ">
-                  <FaAngleRight />
-                </span>
-              </div>
-            ) : (
-              <div className="flex justify-center text-lg">{item.icon}</div>
-            )}
+    const isExpandable = item.subItems?.length > 0;
 
-            {item.subItems && (
-              <div
-                className={`flex flex-col ml-6 overflow-hidden transition-[max-height] duration-500 ease-in-out ${
-                  expandedSections.inventory ? "max-h-[500px]" : "max-h-0"
-                }`}
-              >
-                {item.subItems.map((subItem, index) => (
-                  <div key={index} className="py-1">
-                    {subItem.label}
-                  </div>
-                ))}
-              </div>
-            )}
-          </span>
-        </Link>
-      </>
+    const handleItemClick = () => {
+      if (isExpandable) {
+        setTab(item.tab);
+        localStorage.setItem("selectedSecondatSidebarTab", item.tab);
+        toggleSection(item.section);
+        return;
+      }
+
+      if (item.tab === "logout") {
+        handleLogoutClick();
+      } else {
+        handleSidebarItemClick(item.tab);
+      }
+    };
+
+    const card = (
+      <span
+        onClick={handleItemClick}
+        className={`${
+          tab === item.tab
+            ? `text-blue-500 ${
+                open ? "border-r-2 border-blue-500 bg-gray-800" : ""
+              }`
+            : "text-gray-400 hover:bg-gray-800 hover:text-white"
+        } flex items-center w-full py-2 mt-3 transition-all duration-300 transform text-[13.5px] h-10 cursor-pointer ${
+          open && "pl-5"
+        }`}
+      >
+        {open ? (
+          <div className="flex items-center justify-between w-full">
+            <div className="flex items-center ">
+              <span className="text-lg">{item.icon}</span>
+              <span className="transition-all mx-4 font-medium origin-left duration-500 ease-in-out">
+                {item.label}
+              </span>
+            </div>
+            <span
+              className={`mx-4 font-medium transition-transform duration-200 ${
+                isExpandable && expandedSections?.[item.section] ? "rotate-90" : ""
+              }`}
+            >
+              <FaAngleRight />
+            </span>
+          </div>
+        ) : (
+          <div className="flex justify-center text-lg">{item.icon}</div>
+        )}
+      </span>
+    );
+
+    return (
+      <div>
+        {isExpandable ? card : <Link to={item.to}>{card}</Link>}
+
+        {isExpandable && open && expandedSections?.[item.section] && (
+          <div className="ml-9 mt-1 border-l border-slate-600 pl-3">
+            {item.subItems.map((subItem) => (
+              <Link key={subItem.tab} to={subItem.to}>
+                <span
+                  onClick={() => handleSidebarItemClick(subItem.tab)}
+                  className={`block py-1.5 text-xs cursor-pointer transition-colors ${
+                    tab === subItem.tab
+                      ? "text-blue-400"
+                      : "text-gray-400 hover:text-white"
+                  }`}
+                >
+                  {subItem.label}
+                </span>
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
     );
   };
 
@@ -418,7 +486,9 @@ function SidebarSec({ showBar, hideOnDesktop = false }) {
                   <SidebarCard
                     item={item}
                     tab={tab}
+                    expandedSections={expandedSections}
                     handleSidebarItemClick={handleSidebarItemClick}
+                    toggleSection={toggleSection}
                   />
                 </div>
               ))}

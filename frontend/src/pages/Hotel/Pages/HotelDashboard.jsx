@@ -299,7 +299,7 @@ console.log(permission)
 
     if (action === "booking") {
       navigate("/sUsers/bookingPage", {
-        state: { roomId: selectedRoomData?._id },
+        state: { roomId: selectedRoomData?._id, arrivalDate: selectedDate },
       });
       return;
     }
@@ -1426,7 +1426,7 @@ console.log(permission)
                 <button
                   onClick={() => {
                     navigate("/sUsers/bookingPage", {
-                      state: { rooms: selectedRooms },
+                      state: { rooms: selectedRooms, arrivalDate: selectedDate },
                     });
                   }}
                   className="flex-1 bg-blue-600 text-white font-semibold py-3 rounded-lg hover:bg-blue-700 transition-all"

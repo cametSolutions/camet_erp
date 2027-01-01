@@ -66,7 +66,11 @@ function Dashboard() {
     }
   }, 0);
 
-  const handleLinkClick = async (to, isBarSsoLaunch = false) => {
+  const handleLinkClick = async (
+    to,
+    isBarSsoLaunch = false,
+    launchSource
+  ) => {
     if (org == undefined) {
       toast.error("No company available");
     } else if (org.isApproved === false) {
@@ -86,6 +90,9 @@ function Dashboard() {
           );
           const barLaunchUrl = new URL("/sso", to);
           barLaunchUrl.searchParams.set("code", response.data.code);
+          if (launchSource) {
+            barLaunchUrl.searchParams.set("from", launchSource);
+          }
           window.location.assign(barLaunchUrl.toString());
         } catch (error) {
           toast.error(

@@ -23,7 +23,7 @@ const VoucherSeriesSchema = new mongoose.Schema(
         "sales",
         "saleOrder",
     "performaInvoice",
-        "vanSale",
+        "vanSale",  
         "purchase",
         "creditNote",
         "debitNote",

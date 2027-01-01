@@ -169,6 +169,7 @@ export const fetchBookingsFromDatabase = async (filter = {}, params = {}) => {
         .populate("selectedRooms.selectedPriceLevel")
         .populate("bookingId")
         .populate("checkInId")
+        .populate("originalCheckInId")
         .sort({ createdAt: -1 })
         .skip(limit > 0 ? skip : 0)
         .limit(limit > 0 ? limit : 0),
@@ -1654,6 +1655,42 @@ export const fetchRestaurantDetails = async (cmp_id, fromDate, toDate) => {
           "matchedSeries.under": "restaurant",
         },
       },
+      // finalAmount is the invoice total, including GST. Calculate the
+      // tax-exclusive invoice value before grouping it for the Flash Report.
+      // Tax may be stored on both item lines and additional charges.
+      {
+        $addFields: {
+          taxAmount: {
+            $add: [
+              {
+                $reduce: {
+                  input: { $ifNull: ["$items", []] },
+                  initialValue: 0,
+                  in: {
+                    $add: [
+                      "$$value",
+                      { $ifNull: ["$$this.totalCgstAmt", 0] },
+                      { $ifNull: ["$$this.totalSgstAmt", 0] },
+                      { $ifNull: ["$$this.totalIgstAmt", 0] },
+                      { $ifNull: ["$$this.totalCessAmt", 0] },
+                      { $ifNull: ["$$this.totalAddlCessAmt", 0] },
+                    ],
+                  },
+                },
+              },
+              {
+                $reduce: {
+                  input: { $ifNull: ["$additionalCharges", []] },
+                  initialValue: 0,
+                  in: {
+                    $add: ["$$value", { $ifNull: ["$$this.taxAmt", 0] }],
+                  },
+                },
+              },
+            ],
+          },
+        },
+      },
       {
         $group: {
           _id: null,
@@ -1661,7 +1698,12 @@ export const fetchRestaurantDetails = async (cmp_id, fromDate, toDate) => {
             $sum: {
               $cond: [
                 { $eq: ["$isPostToRoom", true] },
-                { $ifNull: ["$finalAmount", 0] },
+                {
+                  $subtract: [
+                    { $ifNull: ["$finalAmount", 0] },
+                    "$taxAmount",
+                  ],
+                },
                 0,
               ],
             },
@@ -1670,13 +1712,23 @@ export const fetchRestaurantDetails = async (cmp_id, fromDate, toDate) => {
             $sum: {
               $cond: [
                 { $eq: ["$isPostToRoom", false] },
-                { $ifNull: ["$finalAmount", 0] },
+                {
+                  $subtract: [
+                    { $ifNull: ["$finalAmount", 0] },
+                    "$taxAmount",
+                  ],
+                },
                 0,
               ],
             },
           },
           totalRestaurantSales: {
-            $sum: { $ifNull: ["$finalAmount", 0] },
+            $sum: {
+              $subtract: [
+                { $ifNull: ["$finalAmount", 0] },
+                "$taxAmount",
+              ],
+            },
           },
           salesCount: { $sum: 1 },
         },

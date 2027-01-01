@@ -5,7 +5,7 @@ import { FaEdit } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { taxCalculator } from "../Helper/taxCalculator";
-import { MdDelete, MdVisibility, MdCancel } from "react-icons/md";
+import { MdDelete, MdVisibility, MdCancel, MdDownload } from "react-icons/md";
 import { motion } from "framer-motion";
 import KotBillTransferModal from "../Components/KotBillTransferModal";
 import Swal from "sweetalert2";
@@ -2292,6 +2292,59 @@ function BookingList() {
     setCheckoutMode(checkoutMode === "single" ? "multiple" : "single");
   };
 
+  const getIdProofDocuments = (checkout) => {
+    const proofSources = [
+      checkout?.idProof,
+      checkout?.checkInId?.idProof,
+      checkout?.originalCheckInId?.idProof,
+      checkout?.bookingId?.idProof,
+    ];
+
+    return (
+      proofSources.find((proof) => Array.isArray(proof?.documents) && proof.documents.length > 0)
+        ?.documents || []
+    );
+  };
+
+  const downloadIdProofDocuments = async (event, checkout) => {
+    event.stopPropagation();
+    const documents = getIdProofDocuments(checkout);
+
+    if (!documents.length) {
+      toast.error("No ID proof documents are available for this checkout.");
+      return;
+    }
+
+    for (const [index, idDocument] of documents.entries()) {
+      if (!idDocument?.url) continue;
+
+      const filename = idDocument.originalName || `id-proof-${index + 1}`;
+      try {
+        const response = await fetch(idDocument.url);
+        if (!response.ok) throw new Error("Unable to download document");
+
+        const blobUrl = URL.createObjectURL(await response.blob());
+        const link = document.createElement("a");
+        link.href = blobUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(blobUrl);
+      } catch (error) {
+        // Preserve access to older uploads when the storage provider blocks CORS downloads.
+        const link = document.createElement("a");
+        link.href = idDocument.url;
+        link.download = filename;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      }
+    }
+  };
+
   console.log(checkoutMode);
 
   const TableHeader = () => (
@@ -2327,20 +2380,20 @@ function BookingList() {
               ? "CHK-IN NO"
               : "BK NO"}
         </div>
-        <div className="w-20 text-center">GUEST</div>
+        <div className="w-40 text-center">GUEST</div>
         <div className="w-20 text-center">ROOM</div>
         <div className="w-28 text-center">ARR DATE</div>
         <div className="w-28 text-center">TARIFF</div>
         <div className="w-16 text-center">PAX</div>
         <div className="w-16 text-center">EX.PAX</div>
-        <div className="w-20 text-center">FDP</div>
+        <div className="w-28 text-center">FDP</div>
         <div className="w-28 text-center">FDP.AMT</div>
         <div className="w-28 text-center">AGENT</div>
 
         {isCheckoutList && <div className="w-28 text-center">PAY STATUS</div>}
 
         <div className="w-24 text-center">ADV</div>
-        <div className="w-24 text-center">RES.AMT</div>
+        <div className="w-28 text-center">RES.AMT</div>
         <div className="w-24 text-center">ROOM.AMT</div>
         <div className="w-28 text-center">TOTAL</div>
         <div className="w-32 text-center">ACTIONS</div>
@@ -2730,7 +2783,7 @@ function BookingList() {
             </div>
 
             {/* 🔹 ACTION BUTTONS */}
-            <div className="w-32 flex items-center justify-center  gap-1">
+            <div className="w-32 flex items-center justify-center ">
               {((location.pathname === "/sUsers/bookingList" &&
                 el?.status != "checkIn") ||
                 (el?.status != "checkOut" &&
@@ -2830,11 +2883,24 @@ function BookingList() {
                       },
                     );
                   }}
-                  className="bg-green-600 hover:bg-green-500 text-white font-semibold py-1 px-3 rounded text-xs transition duration-300"
+                  className="text-green-600 hover:text-green-700 p-1.5 text-xs transition duration-300 inline-flex items-center justify-center"
+                  title="Print checkout bill"
+                  aria-label="Print checkout bill"
                 >
-                  Print
+                  <Printer size={14} strokeWidth={2.2} />
                 </button>
               )}
+              {location.pathname === "/sUsers/checkOutList" &&
+                getIdProofDocuments(el).length > 0 && (
+                  <button
+                    onClick={(event) => downloadIdProofDocuments(event, el)}
+                    className="text-violet-600 hover:text-violet-700 p-1.5 text-xs transition duration-300 inline-flex items-center justify-center"
+                    title={`Download ${getIdProofDocuments(el).length} ID proof document(s)`}
+                    aria-label={`Download ${getIdProofDocuments(el).length} ID proof document(s)`}
+                  >
+                    <MdDownload size={14} />
+                  </button>
+                )}
               {location.pathname === "/sUsers/checkOutList" &&
                 (isAdminUser(secUserData) || permission?.editPaymentTypes) && (
                   <button
@@ -2843,9 +2909,11 @@ function BookingList() {
                       setIsEditModalOpen(true);
                       setSelectedEditBooking(el);
                     }}
-                    className="bg-blue-600 hover:bg-blue-500 text-white font-semibold py-1 px-3 rounded text-xs transition duration-300"
+                    className="text-blue-600 hover:text-blue-700 p-1.5 text-xs transition duration-300 inline-flex items-center justify-center"
+                    title="Edit checkout"
+                    aria-label="Edit checkout"
                   >
-                    Edit
+                    <FaEdit size={14} />
                   </button>
                 )}
               {(el?.status != "checkIn" &&

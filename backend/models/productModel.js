@@ -15,7 +15,7 @@ const productSchema = new mongoose.Schema({
  
 },
 
-  productType: { type: String, enum: ["general", "food", "beverage"], default: "general" },
+  productType: { type: String, enum: ["general", "food", "beverage", "laundry"], default: "general" },
   additional_unit: { type: String },
   additional_unit_conversion: { type: Number },
   galleryImageId: { type: String },
